@@ -428,57 +428,32 @@
 
   <!-- ==================== 核心邏輯與 Firebase v11 模組 ==================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     /* =========================================================================
-       1. Firebase 初始化與雲端狀態管理
+       1. Firebase 初始化與雲端狀態管理（已寫入您的專屬專案金鑰）
        ========================================================================= */
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'timezone-bootcamp-app';
+    const firebaseConfig = {
+      apiKey: "AIzaSyAJcnCNMjhCTGP0ssXpRwBTv40eeu-OQB0",
+      authDomain: "timezone-bootcamp.firebaseapp.com",
+      projectId: "timezone-bootcamp",
+      storageBucket: "timezone-bootcamp.firebasestorage.app",
+      messagingSenderId: "80104549445",
+      appId: "1:80104549445:web:046a231f3e892691d9c72c",
+      measurementId: "G-J4V6L2BJWR"
+    };
+
     let db = null;
-    let auth = null;
-    let currentUser = null;
     let firebaseReady = false;
     let unsubscribeTeacher = null;
 
-    // 預設佔位設定（若環境未注入 __firebase_config，可自行替換）
-    const fallbackConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
-
     const cloudStatusBadge = document.getElementById('cloudStatusBadge');
 
-    async function initFirebase() {
+    function initFirebase() {
       try {
-        const config = typeof __firebase_config !== 'undefined'
-          ? JSON.parse(__firebase_config)
-          : fallbackConfig;
-
-        if (!config || config.apiKey === "YOUR_API_KEY") {
-          cloudStatusBadge.textContent = "本機展示模式";
-          cloudStatusBadge.className = "text-amber-300";
-          return;
-        }
-
-        const app = initializeApp(config);
-        auth = getAuth(app);
+        const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
-
-        // 依環境權杖優先登入，否則匿名登入
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
-        }
-
         firebaseReady = true;
         cloudStatusBadge.textContent = "雲端已連線";
         cloudStatusBadge.className = "text-emerald-400 font-semibold";
@@ -489,9 +464,9 @@
       }
     }
 
-    // 取得 student_records 集合參考（遵循嚴格公開路徑規範）
+    // 取得 student_records 集合參考
     function getRecordsCollectionRef() {
-      return collection(db, 'artifacts', appId, 'public', 'data', 'student_records');
+      return collection(db, "student_records");
     }
 
     /* =========================================================================
@@ -1516,9 +1491,9 @@
       const uploadBox = document.getElementById('uploadStatusBox');
       const nowStr = new Date().toLocaleString('zh-TW', { hour12: false });
 
-      if (!firebaseReady || !currentUser) {
+      if (!firebaseReady) {
         uploadBox.className = 'mb-6 p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-sm flex items-center justify-center gap-2';
-        uploadBox.innerHTML = '<i class="fa-solid fa-circle-info"></i><span>目前為本機展示模式（未設定 Firebase 金鑰），成績已於本機結算。</span>';
+        uploadBox.innerHTML = '<i class="fa-solid fa-circle-info"></i><span>目前為離線模式，成績已於本機結算。</span>';
         return;
       }
 
@@ -1584,27 +1559,22 @@
       const tbody = document.getElementById('teacherRecordsBody');
       const totalCountEl = document.getElementById('teacherTotalCount');
 
-      if (!firebaseReady || !currentUser) {
+      if (!firebaseReady) {
         totalCountEl.textContent = '0';
-        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-amber-300"><i class="fa-solid fa-plug-circle-xmark mr-2"></i>目前未連接 Firebase 雲端資料庫，請確認環境設定。</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-amber-300"><i class="fa-solid fa-plug-circle-xmark mr-2"></i>目前未連接 Firebase 雲端資料庫，請確認網路連線。</td></tr>`;
         return;
       }
 
       if (unsubscribeTeacher) unsubscribeTeacher();
 
+      const q = query(getRecordsCollectionRef(), orderBy("timestamp", "desc"));
+
       unsubscribeTeacher = onSnapshot(
-        getRecordsCollectionRef(),
+        q,
         (snapshot) => {
           const docs = [];
           snapshot.forEach((docSnap) => {
             docs.push(docSnap.data());
-          });
-
-          // 於前端依 timestamp 由新到舊排序（避免複合索引問題）
-          docs.sort((a, b) => {
-            const ta = a.timestamp?.toMillis ? a.timestamp.toMillis() : 0;
-            const tb = b.timestamp?.toMillis ? b.timestamp.toMillis() : 0;
-            return tb - ta;
           });
 
           totalCountEl.textContent = docs.length;
