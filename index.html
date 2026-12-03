@@ -25,8 +25,8 @@
     .neon-btn:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(6, 182, 212, 0.45); }
     input[type="range"] { -webkit-appearance: none; appearance: none; background: rgba(30, 41, 59, 0.9); height: 8px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.35); outline: none; }
     input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, #22d3ee, #3b82f6); border: 2px solid #fff; cursor: pointer; }
-    .canvas-wrapper { position: relative; width: 100%; height: 320px; border-radius: 1rem; overflow: hidden; background: #030712; border: 1px solid rgba(34, 211, 238, 0.3); }
-    @media (min-width: 768px) { .canvas-wrapper { height: 380px; } }
+    .canvas-wrapper { position: relative; width: 100%; height: 340px; border-radius: 1rem; overflow: hidden; background: #030712; border: 1px solid rgba(34, 211, 238, 0.3); }
+    @media (min-width: 768px) { .canvas-wrapper { height: 400px; } }
     canvas.sim-canvas { display: block; width: 100%; height: 100%; }
     @keyframes floatSlow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
     .animate-float { animation: floatSlow 3s ease-in-out infinite; }
@@ -262,20 +262,20 @@
     }
 
     const state = { studentName: '', currentStage: 0, attempts: [0, 0, 0, 0], stageCleared: [false, false, false, false], startTime: 0, totalSeconds: 0, timerInterval: null, animFrameId: null };
-    const simState = { l1UtcHour: 4.0, l1Playing: true, l2Lon: 120, l3PairIndex: 0, l3BaseHour: 23, l4DateLabel: '1 月 1 日 01:00', l4PlaneProgress: 0, l4Direction: null, l4Flying: false };
+    const simState = { l1UtcHour: 4.0, l1Playing: true, l2Lon: 120, l3PairIndex: 0, l3BaseHour: 23, l4DateLabel: '1 月 1 日 01:00（雪梨出發）', l4PlaneProgress: 0, l4Direction: null, l4Flying: false };
 
     const L3_PAIRS = [
-      { label: '臺北 (GMT+8) ↔ 東京 (GMT+9)', base: { name: '臺北', tz: 8 }, target: { name: '東京', tz: 9 } },
-      { label: '臺北 (GMT+8) ↔ 倫敦 (GMT 0)', base: { name: '臺北', tz: 8 }, target: { name: '倫敦', tz: 0 } },
-      { label: '倫敦 (GMT 0) ↔ 舊金山 (GMT-8)', base: { name: '倫敦', tz: 0 }, target: { name: '舊金山', tz: -8 } },
-      { label: '臺北 (GMT+8) ↔ 河內 (GMT+7)', base: { name: '臺北', tz: 8 }, target: { name: '河內', tz: 7 } }
+      { label: '臺北 (GMT+8) ↔ 東京 (GMT+9)', base: { name: '臺北', tz: 8, lon: 121 }, target: { name: '東京', tz: 9, lon: 139 } },
+      { label: '臺北 (GMT+8) ↔ 倫敦 (GMT 0)', base: { name: '臺北', tz: 8, lon: 121 }, target: { name: '倫敦', tz: 0, lon: 0 } },
+      { label: '倫敦 (GMT 0) ↔ 舊金山 (GMT-8)', base: { name: '倫敦', tz: 0, lon: 0 }, target: { name: '舊金山', tz: -8, lon: -122 } },
+      { label: '臺北 (GMT+8) ↔ 河內 (GMT+7)', base: { name: '臺北', tz: 8, lon: 121 }, target: { name: '河內', tz: 7, lon: 105 } }
     ];
 
     const STAGES = [
       {
         badge: 'LEVEL 1 / 4', title: '第 1 關：地球自轉與日出順序（為何會有時差？）',
         concept: '地球由<strong>西向東自轉</strong>（北極上空俯視為<strong>逆時針</strong>），每小時轉動 <strong>15°</strong>。太陽從東方升起，東邊會比西邊更早面向太陽，因此<strong>東邊時間較快、西邊時間較慢</strong>。',
-        simTitle: '北極上空俯視：地球自轉與日出模擬器',
+        simTitle: '北極上空俯視：地球自轉與雙城市時鐘模擬器',
         question: '透過上方模擬動畫觀察，地球由西向東自轉（逆時針），每小時轉 15 度。請問臺北（120°E）與倫敦（0°）相比，哪一個城市會先看到日出？時間誰比較快？',
         options: ['A. 倫敦先看到日出，倫敦時間較快', 'B. 臺北先看到日出，臺北時間較快', 'C. 兩地同時看到日出，時間完全相同'],
         correctIndex: 1, explanation: '正確！東經 120° 的臺北會比 0° 經線的倫敦更早轉入陽光照射區，因此臺北先看到日出，時間也比倫敦快 8 小時！'
@@ -283,7 +283,7 @@
       {
         badge: 'LEVEL 2 / 4', title: '第 2 關：全球 24 時區與格林威治標準時間（GMT）',
         concept: '1884 年訂定通過倫敦格林威治的 0° 經線為<strong>「本初經線」（GMT 0）</strong>。全球每 <strong>15° 經度</strong>劃為一個時區，共 <strong>24 個時區</strong>，每區以中央經線向東、西各跨 7.5°。臺灣（120°E～122°E）屬於<strong>東 8 區（GMT+8）</strong>。',
-        simTitle: '全球 24 時區經度掃描儀',
+        simTitle: '世界地圖與全球 24 時區經度掃描儀',
         question: '操作經度掃描儀後，請問全球以每幾度經度劃分為一個時區？位於東經 120°～122° 的臺灣屬於哪一個時區？',
         options: ['A. 每 15 度一時區，臺灣屬 GMT+8', 'B. 每 10 度一時區，臺灣屬 GMT+12', 'C. 每 30 度一時區，臺灣屬 GMT-8'],
         correctIndex: 0, explanation: '答對了！360° ÷ 24 小時 ＝ 每小時 15°；臺灣以 120°E 為中央經線，屬於 GMT+8（東 8 區）。'
@@ -291,7 +291,7 @@
       {
         badge: 'LEVEL 3 / 4', title: '第 3 關：時差計算實戰——「往東加、往西減」',
         concept: '計算時差口訣：<strong>「時間往東（右）加、往西（左）減」</strong>。每向東跨一個時區加 1 小時，向西減 1 小時。例如日本（GMT+9）比臺灣（GMT+8）快 1 小時，越南（GMT+7）比臺灣慢 1 小時。',
-        simTitle: '雙城市時空連線儀',
+        simTitle: '世界地圖雙城市時空連線與類比時鐘',
         question: '小明玩一款日本手機遊戲，發現遊戲固定在「臺灣時間晚上 11:00」換日更新（此時日本剛好是午夜 12:00）。請問日本（GMT+9）的時間比臺灣（GMT+8）快還是慢幾小時？',
         options: ['A. 日本比臺灣慢 1 小時', 'B. 日本比臺灣快 1 小時', 'C. 日本比臺灣快 2 小時'],
         correctIndex: 1, explanation: '完全正確！日本（GMT+9）在臺灣（GMT+8）東方一個時區，依「往東加」原則，日本比臺灣快 1 小時。'
@@ -299,7 +299,7 @@
       {
         badge: 'LEVEL 4 / 4', title: '第 4 關：國際換日線與跨年大挑戰（180° 經線）',
         concept: '180° 經線定為<strong>「國際換日線」</strong>，東西兩側日期相差一天。<strong>由東半球「向東」越過換日線（東經→西經），日期要「減一天」</strong>；<strong>由西半球「向西」越過換日線（西經→東經），日期要「加一天」</strong>。',
-        simTitle: '太平洋跨日航線模擬器（180° 國際換日線）',
+        simTitle: '太平洋地圖與 180° 國際換日線航線模擬器',
         question: '（會考素養題）小雅在東半球的澳洲雪梨（151°E）看完 1 月 1 日跨年煙火後，搭飛機「向東」越過國際換日線飛往西半球（160°W）。越過換日線時日期應該如何調整？',
         options: ['A. 日期加一天（變為 1 月 2 日）', 'B. 日期減一天（回到 12 月 31 日）', 'C. 日期不變，只需調整小時'],
         correctIndex: 1, explanation: '太棒了！由東半球向東越過國際換日線進入西半球，日期要「減一天」，從 1 月 1 日回到 12 月 31 日，成功跨年兩次！'
@@ -390,41 +390,63 @@
       } else {
         btn.classList.add('border-rose-500', 'bg-rose-500/15');
         fb.className = 'mt-4 p-4 rounded-xl bg-rose-500/15 border border-rose-500/50 text-rose-200 text-sm';
-        fb.innerHTML = `<div class="font-bold text-rose-300 mb-1"><i class="fa-solid fa-circle-xmark mr-1.5"></i>再想想看喔！</div><p>提示：操作上方互動模擬器觀察變化後再選一次！</p>`;
+        fb.innerHTML = `<div class="font-bold text-rose-300 mb-1"><i class="fa-solid fa-circle-xmark mr-1.5"></i>再想想看喔！</div><p>提示：操作上方互動模擬器觀察地圖與時鐘變化後再選一次！</p>`;
       }
     }
     document.getElementById('nextStageBtn').addEventListener('click', () => state.currentStage < 3 ? loadStage(state.currentStage + 1) : finishGame());
 
-    // 各關互動控制面板
+    // 各關互動控制面板（含即時時鐘與數值儀表）
     function renderStageControls(idx) {
       const box = document.getElementById('simControls');
       if (idx === 0) {
         box.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
             <button id="l1ToggleBtn" class="px-4 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-sm font-bold cursor-pointer"><i class="fa-solid fa-pause mr-1"></i>暫停 / 播放自轉</button>
             <div class="flex-1 min-w-[200px] flex items-center gap-3">
               <span class="text-xs text-slate-300 whitespace-nowrap">倫敦 UTC 時間</span>
               <input id="l1Slider" type="range" min="0" max="24" step="0.25" value="${simState.l1UtcHour}" class="w-full" />
               <span id="l1Val" class="font-mono text-sm text-amber-300 w-14 text-right">${formatHour(simState.l1UtcHour)}</span>
             </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-emerald-400/40">
+              <div class="text-xs text-emerald-300 font-bold">🇹🇼 臺北 (120°E / GMT+8)</div>
+              <div id="l1ClockTpe" class="font-mono text-xl font-black text-white mt-0.5">${formatHour(simState.l1UtcHour + 8)}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-pink-400/40">
+              <div class="text-xs text-pink-300 font-bold">🇬🇧 倫敦 (0° / GMT 0)</div>
+              <div id="l1ClockLon" class="font-mono text-xl font-black text-white mt-0.5">${formatHour(simState.l1UtcHour)}</div>
+            </div>
           </div>`;
         document.getElementById('l1ToggleBtn').addEventListener('click', () => { simState.l1Playing = !simState.l1Playing; });
-        document.getElementById('l1Slider').addEventListener('input', e => { simState.l1Playing = false; simState.l1UtcHour = parseFloat(e.target.value); document.getElementById('l1Val').textContent = formatHour(simState.l1UtcHour); });
+        document.getElementById('l1Slider').addEventListener('input', e => {
+          simState.l1Playing = false; simState.l1UtcHour = parseFloat(e.target.value);
+          document.getElementById('l1Val').textContent = formatHour(simState.l1UtcHour);
+          document.getElementById('l1ClockTpe').textContent = formatHour(simState.l1UtcHour + 8);
+          document.getElementById('l1ClockLon').textContent = formatHour(simState.l1UtcHour);
+        });
       } else if (idx === 1) {
         box.innerHTML = `
-          <div class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3 mb-3">
             <span class="text-xs text-slate-300">拖曳經度掃描：</span>
             <input id="l2Slider" type="range" min="-180" max="180" step="1" value="${simState.l2Lon}" class="flex-1 min-w-[180px]" />
-            <span id="l2Val" class="font-mono text-sm font-bold text-cyan-300 w-24 text-right">120°E (GMT+8)</span>
             <button id="l2TwBtn" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold cursor-pointer">定位臺灣 (120°E)</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs sm:text-sm">
+            <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-700"><span class="text-slate-400 block text-xs">掃描經度</span><strong id="l2LonTxt" class="font-mono text-cyan-300">120°E</strong></div>
+            <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-700"><span class="text-slate-400 block text-xs">所屬時區</span><strong id="l2TzTxt" class="font-mono text-emerald-300">GMT+8</strong></div>
+            <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-700"><span class="text-slate-400 block text-xs">當地時間 (若GMT=12:00)</span><strong id="l2TimeTxt" class="font-mono text-amber-300">20:00</strong></div>
           </div>`;
         const updateL2 = v => {
           simState.l2Lon = v;
           const tz = Math.round(v / 15);
-          document.getElementById('l2Val').textContent = `${Math.abs(v)}°${v >= 0 ? 'E' : 'W'} (GMT${tz >= 0 ? '+' + tz : tz})`;
+          document.getElementById('l2LonTxt').textContent = `${Math.abs(v)}°${v >= 0 ? 'E' : 'W'}`;
+          document.getElementById('l2TzTxt').textContent = `GMT${tz >= 0 ? '+' + tz : tz}`;
+          document.getElementById('l2TimeTxt').textContent = formatHour(12 + tz);
         };
         document.getElementById('l2Slider').addEventListener('input', e => updateL2(parseInt(e.target.value, 10)));
         document.getElementById('l2TwBtn').addEventListener('click', () => { document.getElementById('l2Slider').value = 120; updateL2(120); });
+        updateL2(simState.l2Lon);
       } else if (idx === 2) {
         box.innerHTML = `
           <div class="space-y-3">
@@ -441,7 +463,7 @@
         simState.l4Flying = false; simState.l4PlaneProgress = 0; simState.l4Direction = null; simState.l4DateLabel = '1 月 1 日 01:00（雪梨出發）';
         box.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
               <button id="l4EastBtn" class="px-4 py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs sm:text-sm font-bold cursor-pointer"><i class="fa-solid fa-plane-departure mr-1"></i>向東飛越換日線（東經→西經）</button>
               <button id="l4WestBtn" class="px-4 py-2 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-bold cursor-pointer"><i class="fa-solid fa-plane-arrival mr-1"></i>向西飛越換日線（西經→東經）</button>
             </div>
@@ -452,7 +474,73 @@
       }
     }
 
-    // Canvas 繪圖引擎
+    // 繪圖輔助：類比時鐘與簡化世界大陸輪廓
+    function drawAnalogClock(cx, cy, r, hourFloat, accentColor, label, subLabel) {
+      const hNorm = ((hourFloat % 24) + 24) % 24;
+      const isDay = hNorm >= 6 && hNorm < 18;
+      ctx.save();
+      ctx.fillStyle = isDay ? 'rgba(30, 58, 138, 0.55)' : 'rgba(15, 23, 42, 0.9)';
+      ctx.strokeStyle = accentColor; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // 12 個刻度
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6;
+        ctx.strokeStyle = i % 3 === 0 ? '#e2e8f0' : '#64748b'; ctx.lineWidth = i % 3 === 0 ? 2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (r - 7), cy + Math.sin(a) * (r - 7));
+        ctx.lineTo(cx + Math.cos(a) * (r - 2), cy + Math.sin(a) * (r - 2));
+        ctx.stroke();
+      }
+      // 時針與分針
+      const hAng = ((hNorm % 12) / 12) * Math.PI * 2 - Math.PI / 2;
+      const mAng = ((hNorm - Math.floor(hNorm)) * Math.PI * 2) - Math.PI / 2;
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(hAng) * (r * 0.52), cy + Math.sin(hAng) * (r * 0.52)); ctx.stroke();
+      ctx.strokeStyle = accentColor; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(mAng) * (r * 0.74), cy + Math.sin(mAng) * (r * 0.74)); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
+
+      // 日夜與文字標籤
+      ctx.textAlign = 'center';
+      ctx.fillStyle = accentColor; ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(`${isDay ? '☀️' : '🌙'} ${label}`, cx, cy - r - 10);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 15px monospace';
+      ctx.fillText(formatHour(hourFloat), cx, cy + r + 18);
+      if (subLabel) { ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif'; ctx.fillText(subLabel, cx, cy + r + 34); }
+      ctx.restore();
+    }
+
+    function drawWorldContinents(x0, y0, mw, mh, pacificCenter = false) {
+      // 以經緯度比例繪製簡化大陸色塊
+      const mapPt = (lon, lat) => {
+        let adjLon = pacificCenter ? (lon < 0 ? lon + 360 : lon) : lon + 180;
+        return [x0 + (adjLon / 360) * mw, y0 + ((90 - lat) / 180) * mh];
+      };
+      const polys = [
+        [[-165,65],[-130,70],[-80,60],[-65,45],[-80,25],[-105,20],[-125,45]], // 北美
+        [[-80,10],[-50,5],[-35,-10],[-55,-35],[-70,-55],[-80,-15]], // 南美
+        [[-10,36],[10,55],[40,65],[60,55],[40,40],[15,38]], // 歐洲
+        [[-15,30],[35,30],[50,10],[35,-30],[15,-35],[10,5],[-15,15]], // 非洲
+        [[40,65],[140,70],[160,55],[135,35],[120,22],[100,10],[75,20],[55,25],[40,45]], // 亞洲
+        [[115,-12],[152,-15],[150,-38],[115,-35]] // 澳洲
+      ];
+      ctx.save();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 1;
+      polys.forEach(poly => {
+        ctx.beginPath();
+        poly.forEach(([lon, lat], i) => {
+          const [px, py] = mapPt(lon, lat);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    // Canvas 主迴圈
     function resizeCanvas() {
       const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
@@ -479,91 +567,106 @@
       if (simState.l1Playing) {
         simState.l1UtcHour = (simState.l1UtcHour + 0.03) % 24;
         const sl = document.getElementById('l1Slider'); const vl = document.getElementById('l1Val');
-        if (sl && vl) { sl.value = simState.l1UtcHour; vl.textContent = formatHour(simState.l1UtcHour); }
+        const ct = document.getElementById('l1ClockTpe'); const cl = document.getElementById('l1ClockLon');
+        if (sl) sl.value = simState.l1UtcHour;
+        if (vl) vl.textContent = formatHour(simState.l1UtcHour);
+        if (ct) ct.textContent = formatHour(simState.l1UtcHour + 8);
+        if (cl) cl.textContent = formatHour(simState.l1UtcHour);
       }
-      const cx = w * 0.42, cy = h * 0.52, r = Math.min(w, h) * 0.34;
-      // 陽光（右側射入）
+      const cx = w * 0.36, cy = h * 0.5, r = Math.min(w * 0.25, h * 0.34);
       const sunGrad = ctx.createLinearGradient(w, 0, cx - r, 0);
-      sunGrad.addColorStop(0, 'rgba(251,191,36,0.28)'); sunGrad.addColorStop(1, 'rgba(251,191,36,0)');
+      sunGrad.addColorStop(0, 'rgba(251,191,36,0.25)'); sunGrad.addColorStop(1, 'rgba(251,191,36,0)');
       ctx.fillStyle = sunGrad; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('☀ 太陽光方向', w - 120, 32);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('☀ 太陽光方向', w - 110, 26);
 
-      // 地球本體（右亮左暗）
+      // 地球本體（右晝左夜）
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#0f172a'; ctx.fill();
       ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2); ctx.fillStyle = '#1d4ed8'; ctx.fill();
       ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
 
-      // 城市角度（北極俯視逆時針，太陽在右側 0 rad）
       const baseAngle = (simState.l1UtcHour - 12) * (Math.PI / 12);
-      const cities = [
-        { name: '倫敦 0°', lon: 0, color: '#f472b6' },
-        { name: '臺北 120°E', lon: 120, color: '#34d399' }
-      ];
-      cities.forEach(c => {
+      [{ name: '倫敦 0°', lon: 0, color: '#f472b6' }, { name: '臺北 120°E', lon: 120, color: '#34d399' }].forEach(c => {
         const ang = -(baseAngle + (c.lon * Math.PI) / 180);
         const px = cx + Math.cos(ang) * r, py = cy + Math.sin(ang) * r;
-        ctx.strokeStyle = c.color; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+        ctx.strokeStyle = c.color; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
         ctx.fillStyle = c.color; ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.font = 'bold 13px sans-serif'; ctx.fillText(`${c.name} (${formatHour(simState.l1UtcHour + c.lon / 15)})`, px + 10, py + 4);
+        ctx.font = 'bold 12px sans-serif'; ctx.fillText(c.name, px + 8, py + 4);
       });
-      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('北極點 N（逆時針自轉 ↺）', cx - 72, cy + r + 24);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('北極點 N（逆時針自轉 ↺）', cx, cy + r + 24);
+      ctx.textAlign = 'left';
+
+      // 右側雙類比時鐘
+      const cr = Math.min(44, h * 0.13);
+      drawAnalogClock(w * 0.78, h * 0.3, cr, simState.l1UtcHour + 8, '#34d399', '臺北 120°E', 'GMT+8');
+      drawAnalogClock(w * 0.78, h * 0.74, cr, simState.l1UtcHour, '#f472b6', '倫敦 0°', 'GMT 0');
     }
 
     function drawLevel2(w, h) {
-      const pad = 30, mapW = w - pad * 2, mapY = 60, mapH = h - 120;
-      for (let tz = -12; tz <= 12; tz++) {
-        const x = pad + ((tz + 12) / 24) * mapW;
-        const bw = mapW / 24;
-        ctx.fillStyle = tz === 8 ? 'rgba(52,211,153,0.28)' : (tz % 2 === 0 ? 'rgba(30,41,59,0.7)' : 'rgba(15,23,42,0.7)');
+      const pad = 26, mapW = w - pad * 2, mapY = 54, mapH = h - 102;
+      drawWorldContinents(pad, mapY, mapW, mapH, false);
+      for (let tz = -12; tz < 12; tz++) {
+        const x = pad + ((tz + 12) / 24) * mapW, bw = mapW / 24;
+        ctx.fillStyle = tz === 8 ? 'rgba(52,211,153,0.22)' : (tz === 0 ? 'rgba(244,114,182,0.18)' : 'transparent');
         ctx.fillRect(x, mapY, bw, mapH);
         ctx.strokeStyle = 'rgba(148,163,184,0.2)'; ctx.strokeRect(x, mapY, bw, mapH);
-        if (tz % 2 === 0 && tz < 12) { ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.fillText(tz >= 0 ? `+${tz}` : `${tz}`, x + 2, mapY + mapH + 16); }
+        if (tz % 2 === 0) { ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.fillText(tz >= 0 ? `+${tz}` : `${tz}`, x + 2, mapY + mapH + 15); }
       }
-      // 掃描線
+      // 0° 本初經線與掃描線
+      const x0 = pad + mapW / 2;
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(x0, mapY); ctx.lineTo(x0, mapY + mapH); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#f472b6'; ctx.font = 'bold 11px sans-serif'; ctx.fillText('0° 本初經線', x0 + 4, mapY + 14);
+
       const sx = pad + ((simState.l2Lon + 180) / 360) * mapW;
-      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sx, mapY - 12); ctx.lineTo(sx, mapY + mapH + 6); ctx.stroke();
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sx, mapY - 10); ctx.lineTo(sx, mapY + mapH + 4); ctx.stroke();
       const tz = Math.round(simState.l2Lon / 15);
-      const centerLon = tz * 15;
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif';
-      ctx.fillText(`目前經度：${Math.abs(simState.l2Lon)}°${simState.l2Lon >= 0 ? 'E' : 'W'}  ｜  時區：GMT${tz >= 0 ? '+' + tz : tz}  ｜  中央經線：${Math.abs(centerLon)}°${centerLon >= 0 ? 'E' : 'W'}`, pad, 36);
-      ctx.fillStyle = '#34d399'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('★ 臺灣 GMT+8 (112.5°E~127.5°E)', pad + (20 / 24) * mapW - 80, mapY + 22);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif';
+      ctx.fillText(`經度：${Math.abs(simState.l2Lon)}°${simState.l2Lon >= 0 ? 'E' : 'W'}  ｜  時區：GMT${tz >= 0 ? '+' + tz : tz}  ｜  中央經線：${Math.abs(tz * 15)}°${tz >= 0 ? 'E' : 'W'}`, pad, 30);
+      ctx.fillStyle = '#34d399'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('★ 臺灣 GMT+8', pad + (20 / 24) * mapW - 30, mapY + mapH - 12);
     }
 
     function drawLevel3(w, h) {
       const pair = L3_PAIRS[simState.l3PairIndex];
       const diff = pair.target.tz - pair.base.tz;
       const targetRaw = simState.l3BaseHour + diff;
-      const dayShift = targetRaw >= 24 ? '（隔天）' : (targetRaw < 0 ? '（前一天）' : '（同一天）');
-      const lx = w * 0.25, rx = w * 0.75, cy = h * 0.5;
-      // 連線箭頭
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
-      ctx.beginPath(); ctx.moveTo(lx + 70, cy); ctx.lineTo(rx - 70, cy); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(`時差：${diff >= 0 ? '+' : ''}${diff} 小時（${diff >= 0 ? '往東加' : '往西減'}）`, w / 2, cy - 18);
+      const dayShift = targetRaw >= 24 ? '隔天' : (targetRaw < 0 ? '前一天' : '同一天');
 
-      // 兩張城市時間卡
-      [[lx, pair.base.name, `GMT${pair.base.tz >= 0 ? '+' + pair.base.tz : pair.base.tz}`, formatHour(simState.l3BaseHour), '基準時間', '#38bdf8'],
-       [rx, pair.target.name, `GMT${pair.target.tz >= 0 ? '+' + pair.target.tz : pair.target.tz}`, formatHour(targetRaw), dayShift, '#34d399']].forEach(([x, name, tz, time, sub, col]) => {
-        ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.strokeStyle = col; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(x - 85, cy - 65, 170, 130, 16); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = col; ctx.font = 'bold 16px sans-serif'; ctx.fillText(`${name} (${tz})`, x, cy - 30);
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 30px monospace'; ctx.fillText(time, x, cy + 12);
-        ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif'; ctx.fillText(sub, x, cy + 42);
+      // 上半部世界地圖與兩城市連線
+      const pad = 26, mapW = w - pad * 2, mapY = 16, mapH = h * 0.42;
+      drawWorldContinents(pad, mapY, mapW, mapH, false);
+      const bx = pad + ((pair.base.lon + 180) / 360) * mapW;
+      const tx = pad + ((pair.target.lon + 180) / 360) * mapW;
+      const my = mapY + mapH * 0.45;
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(bx, my); ctx.quadraticCurveTo((bx + tx) / 2, mapY + 6, tx, my); ctx.stroke(); ctx.setLineDash([]);
+      [[bx, pair.base.name, '#38bdf8'], [tx, pair.target.name, '#34d399']].forEach(([x, n, col]) => {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, my, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(n, x, my + 18);
       });
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`時差：${diff >= 0 ? '+' : ''}${diff} 小時（${diff >= 0 ? '往東加' : '往西減'}）`, w / 2, mapY + mapH + 16);
+
+      // 下半部雙類比時鐘
+      const cr = Math.min(44, h * 0.13);
+      drawAnalogClock(w * 0.28, h * 0.74, cr, simState.l3BaseHour, '#38bdf8', `${pair.base.name} (GMT${pair.base.tz >= 0 ? '+' + pair.base.tz : pair.base.tz})`, '基準時間');
+      drawAnalogClock(w * 0.72, h * 0.74, cr, targetRaw, '#34d399', `${pair.target.name} (GMT${pair.target.tz >= 0 ? '+' + pair.target.tz : pair.target.tz})`, dayShift);
       ctx.textAlign = 'left';
     }
 
     function drawLevel4(w, h) {
       const midX = w / 2;
-      ctx.fillStyle = 'rgba(14,165,233,0.12)'; ctx.fillRect(0, 0, midX, h);
-      ctx.fillStyle = 'rgba(245,158,11,0.12)'; ctx.fillRect(midX, 0, midX, h);
-      // 彎曲的 180° 國際換日線
+      ctx.fillStyle = 'rgba(14,165,233,0.1)'; ctx.fillRect(0, 0, midX, h);
+      ctx.fillStyle = 'rgba(245,158,11,0.1)'; ctx.fillRect(midX, 0, midX, h);
+      drawWorldContinents(20, 40, w - 40, h - 80, true);
+
+      // 彎曲 180° 國際換日線
       ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
-      ctx.beginPath(); ctx.moveTo(midX, 20); ctx.lineTo(midX + 18, h * 0.35); ctx.lineTo(midX - 15, h * 0.65); ctx.lineTo(midX, h - 20); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = '#fda4af'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('180° 國際換日線', midX, 36);
-      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 16px sans-serif'; ctx.fillText('東半球（東經 E）｜1 月 1 日', w * 0.25, 65);
-      ctx.fillStyle = '#fbbf24'; ctx.fillText('西半球（西經 W）｜12 月 31 日', w * 0.75, 65);
+      ctx.beginPath(); ctx.moveTo(midX, 24); ctx.lineTo(midX + 18, h * 0.35); ctx.lineTo(midX - 15, h * 0.65); ctx.lineTo(midX, h - 42); ctx.stroke(); ctx.setLineDash([]);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fda4af'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('180° 國際換日線', midX, 20);
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 15px sans-serif'; ctx.fillText('東半球（東經 E）｜1 月 1 日', w * 0.25, 48);
+      ctx.fillStyle = '#fbbf24'; ctx.fillText('西半球（西經 W）｜12 月 31 日', w * 0.75, 48);
 
       if (simState.l4Flying) {
         simState.l4PlaneProgress += 0.012;
@@ -571,7 +674,7 @@
       }
       const p = simState.l4PlaneProgress;
       const px = simState.l4Direction === 'west' ? w * 0.8 - p * (w * 0.6) : w * 0.2 + p * (w * 0.6);
-      const py = h * 0.55;
+      const py = h * 0.56;
       ctx.font = '28px sans-serif'; ctx.fillText(simState.l4Direction === 'west' ? '🛩️' : '✈️', px, py);
 
       if (simState.l4Direction === 'east') {
@@ -580,7 +683,7 @@
         simState.l4DateLabel = p > 0.5 ? '已向西越線 → 日期加一天：1 月 1 日！' : '西半球出發（12 月 31 日）→ 向西飛行中...';
       }
       const st = document.getElementById('l4Status'); if (st) st.textContent = simState.l4DateLabel;
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(simState.l4DateLabel, w / 2, h - 30);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(simState.l4DateLabel, w / 2, h - 16);
       ctx.textAlign = 'left';
     }
 
