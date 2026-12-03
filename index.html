@@ -4,163 +4,47 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>全球時區與時差特訓｜國中地理互動闖關</title>
-
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Font Awesome 6 CDN -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <!-- Google Fonts: Inter & Noto Sans TC -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
-          },
-          colors: {
-            space: {
-              950: '#040814',
-              900: '#0a1128',
-              800: '#121d3b',
-            }
-          }
-        }
-      }
-    };
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'] } } } };
   </script>
-
   <style>
-    /* 深色星空背景與科技感自訂樣式 */
-    body {
-      background: radial-gradient(ellipse at top, #0f1d40 0%, #060b19 60%, #02050d 100%);
-      color: #e2e8f0;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* 星空微粒背景層 */
+    body { background: radial-gradient(ellipse at top, #0f1d40 0%, #060b19 60%, #02050d 100%); color: #e2e8f0; min-height: 100vh; overflow-x: hidden; }
     .stars-bg {
       background-image:
-        radial-gradient(1.5px 1.5px at 20px 30px, #38bdf8, rgba(0,0,0,0)),
-        radial-gradient(1px 1px at 90px 40px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(1.5px 1.5px at 160px 120px, #fbbf24, rgba(0,0,0,0)),
-        radial-gradient(1px 1px at 240px 80px, #e0f2fe, rgba(0,0,0,0)),
-        radial-gradient(1.5px 1.5px at 310px 170px, #22d3ee, rgba(0,0,0,0));
-      background-repeat: repeat;
-      background-size: 360px 220px;
+        radial-gradient(1.5px 1.5px at 20px 30px, #38bdf8, transparent),
+        radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 160px 120px, #fbbf24, transparent),
+        radial-gradient(1px 1px at 240px 80px, #e0f2fe, transparent);
+      background-size: 320px 200px;
     }
-
-    /* 玻璃擬態卡片 */
-    .glass-card {
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-
-    /* 霓虹發光按鈕 */
-    .neon-btn {
-      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .neon-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 0 20px rgba(6, 182, 212, 0.45);
-    }
-    .neon-btn:active {
-      transform: translateY(0);
-    }
-
-    /* 自訂拉桿樣式 */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      background: rgba(30, 41, 59, 0.9);
-      height: 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      outline: none;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #22d3ee, #3b82f6);
-      border: 2px solid #ffffff;
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.8);
-      cursor: pointer;
-    }
-    input[type="range"]::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #22d3ee, #3b82f6);
-      border: 2px solid #ffffff;
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.8);
-      cursor: pointer;
-    }
-
-    /* Canvas 容器響應式 */
-    .canvas-wrapper {
-      position: relative;
-      width: 100%;
-      height: 330px;
-      border-radius: 1rem;
-      overflow: hidden;
-      background: #030712;
-      border: 1px solid rgba(34, 211, 238, 0.3);
-      box-shadow: inset 0 0 30px rgba(6, 182, 212, 0.12);
-    }
-    @media (min-width: 768px) {
-      .canvas-wrapper {
-        height: 390px;
-      }
-    }
-    canvas.sim-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* 慶祝飄浮動畫 */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-8px); }
-    }
-    .animate-float {
-      animation: floatSlow 3s ease-in-out infinite;
-    }
-
-    /* 教師密鑰遮罩樣式：保留隱私但不觸發瀏覽器密碼管理員警告 */
-    .masked-code-input {
-      -webkit-text-security: disc;
-      text-security: disc;
-    }
+    .glass-card { background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(14px); border: 1px solid rgba(56, 189, 248, 0.22); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
+    .neon-btn { transition: all 0.2s ease; }
+    .neon-btn:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(6, 182, 212, 0.45); }
+    input[type="range"] { -webkit-appearance: none; appearance: none; background: rgba(30, 41, 59, 0.9); height: 8px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.35); outline: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, #22d3ee, #3b82f6); border: 2px solid #fff; cursor: pointer; }
+    .canvas-wrapper { position: relative; width: 100%; height: 320px; border-radius: 1rem; overflow: hidden; background: #030712; border: 1px solid rgba(34, 211, 238, 0.3); }
+    @media (min-width: 768px) { .canvas-wrapper { height: 380px; } }
+    canvas.sim-canvas { display: block; width: 100%; height: 100%; }
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .animate-float { animation: floatSlow 3s ease-in-out infinite; }
+    .masked-code-input { -webkit-text-security: disc; text-security: disc; }
   </style>
 </head>
+<body class="stars-bg flex flex-col justify-between antialiased">
 
-<body class="stars-bg flex flex-col justify-between antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
-
-  <!-- ==================== 頂部導覽列（闖關模式顯示） ==================== -->
+  <!-- 頂部導覽列 -->
   <header id="gameHeader" class="hidden sticky top-0 z-30 glass-card border-b border-cyan-500/25 px-4 py-3">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30">
-          <i class="fa-solid fa-earth-asia text-white text-lg"></i>
-        </div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center"><i class="fa-solid fa-earth-asia text-white text-lg"></i></div>
         <div>
-          <h1 class="text-sm sm:text-base font-bold text-white tracking-wide">全球時區與時差特訓</h1>
-          <p class="text-xs text-cyan-300">
-            <i class="fa-solid fa-user-astronaut mr-1"></i>特訓員：<span id="hudStudentName" class="font-semibold text-amber-300">--</span>
-          </p>
+          <h1 class="text-sm sm:text-base font-bold text-white">全球時區與時差特訓</h1>
+          <p class="text-xs text-cyan-300"><i class="fa-solid fa-user-astronaut mr-1"></i>特訓員：<span id="hudStudentName" class="font-semibold text-amber-300">--</span></p>
         </div>
       </div>
-
-      <!-- 進度條與計時器 -->
       <div class="flex items-center gap-4 ml-auto">
         <div class="hidden sm:flex flex-col items-end">
           <span class="text-xs text-slate-300 mb-1">關卡進度：<strong id="hudStageText" class="text-cyan-300">1 / 4</strong></span>
@@ -168,7 +52,7 @@
             <div id="hudProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-amber-400 transition-all duration-500" style="width: 25%"></div>
           </div>
         </div>
-        <div class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-amber-400/40 flex items-center gap-2 shadow-inner">
+        <div class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-amber-400/40 flex items-center gap-2">
           <i class="fa-regular fa-clock text-amber-400 animate-pulse"></i>
           <span id="hudTimer" class="font-mono text-base font-bold text-amber-300">00:00</span>
         </div>
@@ -176,63 +60,38 @@
     </div>
   </header>
 
-  <!-- ==================== 主內容區域 ==================== -->
   <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-8 relative">
 
-    <!-- ==================== 1. 學生登入畫面 ==================== -->
+    <!-- 1. 學生登入畫面 -->
     <section id="loginView" class="relative min-h-[78vh] flex flex-col items-center justify-center">
-      <!-- 左上角隱藏式教師後台按鈕 -->
-      <button id="openTeacherModalBtn"
-        class="absolute top-0 left-0 px-3.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-300 text-xs sm:text-sm font-medium flex items-center gap-2 transition cursor-pointer">
-        <i class="fa-solid fa-chalkboard-user text-cyan-400"></i>
-        <span>教師後台</span>
+      <button id="openTeacherModalBtn" class="absolute top-0 left-0 px-3.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-300 text-xs sm:text-sm font-medium flex items-center gap-2 transition cursor-pointer">
+        <i class="fa-solid fa-chalkboard-user text-cyan-400"></i><span>教師後台</span>
       </button>
 
-      <!-- 登入主卡片 -->
       <div class="glass-card w-full max-w-md rounded-3xl p-7 sm:p-9 mt-12 sm:mt-0 relative overflow-hidden">
-        <div class="absolute -top-16 -right-16 w-40 h-40 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-16 -left-16 w-40 h-40 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
-
         <div class="text-center mb-7">
-          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 shadow-lg shadow-cyan-500/30 mb-4 animate-float">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 shadow-lg mb-4 animate-float">
             <i class="fa-solid fa-globe text-3xl text-white"></i>
           </div>
-          <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold mb-2">
-            國中地理 1 上・認識位置與地圖
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">全球時區與時差特訓</h2>
+          <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold mb-2">國中地理 1 上・認識位置與地圖</div>
+          <h2 class="text-2xl sm:text-3xl font-black text-white">全球時區與時差特訓</h2>
           <p class="text-sm text-slate-400 mt-1.5">互動模擬 × 視覺探索 × 4 關闖關挑戰</p>
         </div>
 
-        <div id="studentLoginBox" class="space-y-4">
+        <div class="space-y-4">
           <div>
-            <label for="studentNameInput" class="block text-sm font-semibold text-slate-200 mb-1.5">
-              <i class="fa-solid fa-id-badge text-cyan-400 mr-1.5"></i>姓名 / 座號
-            </label>
-            <input id="studentNameInput" name="student-display-name" type="text" placeholder="例如：70105 王小明"
-              autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"
-              class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30 text-white placeholder-slate-500 outline-none transition" />
+            <label for="studentNameInput" class="block text-sm font-semibold text-slate-200 mb-1.5"><i class="fa-solid fa-id-badge text-cyan-400 mr-1.5"></i>姓名 / 座號</label>
+            <input id="studentNameInput" type="text" placeholder="例如：70105 王小明" autocomplete="off" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 text-white placeholder-slate-500 outline-none" />
           </div>
-
           <div>
-            <label for="class-code-input" class="block text-sm font-semibold text-slate-200 mb-1.5">
-              <i class="fa-solid fa-key text-amber-400 mr-1.5"></i>教室專屬代碼
-            </label>
-            <input id="class-code-input" name="class-code-input" type="text" inputmode="numeric" placeholder="請輸入教室密碼（預設 1234）"
-              autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"
-              class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30 text-white placeholder-slate-500 outline-none transition" />
+            <label for="class-code-input" class="block text-sm font-semibold text-slate-200 mb-1.5"><i class="fa-solid fa-key text-amber-400 mr-1.5"></i>教室專屬代碼</label>
+            <input id="class-code-input" type="text" inputmode="numeric" placeholder="請輸入教室密碼（預設 1234）" autocomplete="off" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 text-white placeholder-slate-500 outline-none" />
           </div>
-
-          <!-- 錯誤提示區 -->
           <div id="loginErrorMsg" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-sm flex items-center gap-2">
-            <i class="fa-solid fa-circle-exclamation"></i>
-            <span id="loginErrorText"></span>
+            <i class="fa-solid fa-circle-exclamation"></i><span id="loginErrorText"></span>
           </div>
-
-          <button id="studentLoginBtn" type="button"
-            class="neon-btn w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-base shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 cursor-pointer">
-            <i class="fa-solid fa-rocket"></i>
-            <span>開始時空特訓</span>
+          <button id="studentLoginBtn" type="button" class="neon-btn w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-base flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-rocket"></i><span>開始時空特訓</span>
           </button>
         </div>
 
@@ -243,82 +102,48 @@
       </div>
     </section>
 
-    <!-- ==================== 2. 互動闖關畫面（第 1～4 關） ==================== -->
+    <!-- 2. 互動闖關畫面 -->
     <section id="gameView" class="hidden space-y-6">
-      <!-- 關卡標題與觀念解說卡片 -->
       <div class="glass-card rounded-2xl p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span id="stageBadge" class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold tracking-wider">
-            LEVEL 1 / 4
-          </span>
-          <span class="text-xs text-slate-400">
-            本關嘗試次數：<strong id="currentAttemptCount" class="text-amber-300">0</strong> 次
-          </span>
+          <span id="stageBadge" class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold">LEVEL 1 / 4</span>
+          <span class="text-xs text-slate-400">本關嘗試次數：<strong id="currentAttemptCount" class="text-amber-300">0</strong> 次</span>
         </div>
-        <h2 id="stageTitle" class="text-xl sm:text-2xl font-extrabold text-white mb-2.5">關卡標題</h2>
-        <div id="stageConcept" class="text-sm sm:text-base text-slate-200 leading-relaxed bg-slate-900/65 p-4 rounded-xl border border-slate-700/70">
-          觀念解說內容...
-        </div>
+        <h2 id="stageTitle" class="text-xl sm:text-2xl font-extrabold text-white mb-2.5"></h2>
+        <div id="stageConcept" class="text-sm sm:text-base text-slate-200 leading-relaxed bg-slate-900/65 p-4 rounded-xl border border-slate-700/70"></div>
       </div>
 
-      <!-- 互動式 Canvas 模擬區 -->
       <div class="glass-card rounded-2xl p-4 sm:p-6">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm sm:text-base font-bold text-cyan-300 flex items-center gap-2">
-            <i class="fa-solid fa-satellite-dish"></i>
-            <span id="simTitle">互動科學模擬儀</span>
-          </h3>
+          <h3 class="text-sm sm:text-base font-bold text-cyan-300 flex items-center gap-2"><i class="fa-solid fa-satellite-dish"></i><span id="simTitle"></span></h3>
           <span class="text-xs text-slate-400 hidden sm:inline"><i class="fa-solid fa-hand-pointer mr-1 text-amber-400"></i>操作下方控制項觀察變化</span>
         </div>
-
-        <div class="canvas-wrapper">
-          <canvas id="simCanvas" class="sim-canvas"></canvas>
-        </div>
-
-        <!-- 各關專屬互動控制面板 -->
-        <div id="simControls" class="mt-4 p-4 rounded-xl bg-slate-900/80 border border-slate-700/80">
-          <!-- 由 JS 動態注入對應關卡控制項 -->
-        </div>
+        <div class="canvas-wrapper"><canvas id="simCanvas" class="sim-canvas"></canvas></div>
+        <div id="simControls" class="mt-4 p-4 rounded-xl bg-slate-900/80 border border-slate-700/80"></div>
       </div>
 
-      <!-- 隨堂測驗區 -->
       <div class="glass-card rounded-2xl p-5 sm:p-6">
-        <h3 class="text-base sm:text-lg font-bold text-amber-300 flex items-center gap-2 mb-3">
-          <i class="fa-solid fa-bolt"></i>
-          <span>隨堂實戰測驗</span>
-        </h3>
-        <p id="quizQuestion" class="text-sm sm:text-base font-semibold text-white mb-4 leading-relaxed">題目載入中...</p>
-
-        <div id="quizOptions" class="grid grid-cols-1 gap-3">
-          <!-- 由 JS 動態注入 3 個選項按鈕 -->
-        </div>
-
-        <!-- 即時回饋區 -->
+        <h3 class="text-base sm:text-lg font-bold text-amber-300 flex items-center gap-2 mb-3"><i class="fa-solid fa-bolt"></i><span>隨堂實戰測驗</span></h3>
+        <p id="quizQuestion" class="text-sm sm:text-base font-semibold text-white mb-4 leading-relaxed"></p>
+        <div id="quizOptions" class="grid grid-cols-1 gap-3"></div>
         <div id="quizFeedback" class="hidden mt-4 p-4 rounded-xl text-sm leading-relaxed"></div>
-
-        <!-- 過關按鈕（答對後解鎖） -->
         <div id="nextStageWrapper" class="hidden mt-5 flex justify-end">
-          <button id="nextStageBtn"
-            class="neon-btn px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/30 flex items-center gap-2 cursor-pointer">
-            <span id="nextStageBtnText">前往下一關</span>
-            <i class="fa-solid fa-arrow-right"></i>
+          <button id="nextStageBtn" class="neon-btn px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-base flex items-center gap-2 cursor-pointer">
+            <span id="nextStageBtnText">前往下一關</span><i class="fa-solid fa-arrow-right"></i>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 3. 過關與結算畫面 ==================== -->
+    <!-- 3. 結算畫面 -->
     <section id="resultView" class="hidden py-6">
-      <div class="glass-card max-w-2xl mx-auto rounded-3xl p-6 sm:p-9 text-center relative overflow-hidden">
-        <div class="absolute inset-0 bg-gradient-to-b from-cyan-500/10 via-transparent to-amber-500/10 pointer-events-none"></div>
-
-        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 shadow-xl shadow-amber-500/30 mb-4 animate-float">
+      <div class="glass-card max-w-2xl mx-auto rounded-3xl p-6 sm:p-9 text-center">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 shadow-xl mb-4 animate-float">
           <i class="fa-solid fa-trophy text-4xl text-white"></i>
         </div>
         <h2 class="text-3xl sm:text-4xl font-black text-white mb-2">恭喜完成特訓！</h2>
         <p class="text-cyan-300 text-sm sm:text-base mb-6">你已掌握地球自轉、全球 24 時區、時差計算與國際換日線的核心觀念！</p>
 
-        <!-- 學生基本成績卡 -->
         <div class="grid grid-cols-2 gap-4 mb-6">
           <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-700/80">
             <div class="text-xs text-slate-400 mb-1">特訓員姓名 / 座號</div>
@@ -330,31 +155,22 @@
           </div>
         </div>
 
-        <!-- 各關嘗試次數 -->
         <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-700/80 mb-6">
-          <h3 class="text-sm font-bold text-slate-300 mb-3 text-left flex items-center gap-2">
-            <i class="fa-solid fa-chart-simple text-cyan-400"></i>各關卡答題表現（綠色：一發命中／紅色：2次以上）
-          </h3>
-          <div id="resAttemptsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <!-- JS 動態生成 -->
-          </div>
+          <h3 class="text-sm font-bold text-slate-300 mb-3 text-left"><i class="fa-solid fa-chart-simple text-cyan-400 mr-1.5"></i>各關卡答題表現（綠色：1次命中／紅色：2次以上）</h3>
+          <div id="resAttemptsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
         </div>
 
-        <!-- 雲端上傳狀態 -->
         <div id="uploadStatusBox" class="mb-6 p-3.5 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-200 text-sm flex items-center justify-center gap-2">
-          <i class="fa-solid fa-spinner fa-spin"></i>
-          <span>正在將特訓紀錄上傳至雲端資料庫...</span>
+          <i class="fa-solid fa-spinner fa-spin"></i><span>正在將特訓紀錄上傳至雲端資料庫...</span>
         </div>
 
-        <button id="restartBtn"
-          class="neon-btn px-8 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-base shadow-lg shadow-cyan-500/30 inline-flex items-center gap-2 cursor-pointer">
-          <i class="fa-solid fa-rotate-right"></i>
-          <span>換人挑戰</span>
+        <button id="restartBtn" class="neon-btn px-8 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-base inline-flex items-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-rotate-right"></i><span>換人挑戰</span>
         </button>
       </div>
     </section>
 
-    <!-- ==================== 4. 教師雲端儀表板 ==================== -->
+    <!-- 4. 教師雲端儀表板 -->
     <section id="teacherView" class="hidden space-y-5">
       <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -362,17 +178,15 @@
             <i class="fa-solid fa-shield-halved"></i> 教師雲端即時監控後台
           </div>
           <h2 class="text-2xl font-extrabold text-white">學生闖關紀錄儀表板</h2>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">即時同步 Firebase <code class="text-cyan-300">student_records</code> 集合（依交卷時間由新到舊排序）</p>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">即時同步 Firebase <code class="text-cyan-300">student_records</code> 集合（由新到舊排序）</p>
         </div>
-        <button id="backToLoginBtn"
-          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
-          <i class="fa-solid fa-arrow-left"></i>
-          <span>返回登入</span>
+        <button id="backToLoginBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-sm font-semibold flex items-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-arrow-left"></i><span>返回登入</span>
         </button>
       </div>
 
       <div class="glass-card rounded-2xl p-4 sm:p-6 overflow-x-auto">
-        <div class="flex items-center justify-between mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <span class="text-sm text-slate-300">目前總交卷人數：<strong id="teacherTotalCount" class="text-cyan-300 text-lg">0</strong> 人</span>
           <div class="flex items-center gap-3 text-xs">
             <span class="inline-flex items-center gap-1 text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>1次（一發命中）</span>
@@ -382,7 +196,7 @@
 
         <table class="w-full text-left border-collapse min-w-[680px]">
           <thead>
-            <tr class="border-b border-slate-700 text-xs uppercase text-slate-400 bg-slate-900/60">
+            <tr class="border-b border-slate-700 text-xs text-slate-400 bg-slate-900/60">
               <th class="py-3 px-4 rounded-tl-xl">交卷時間</th>
               <th class="py-3 px-4">姓名 / 座號</th>
               <th class="py-3 px-4 text-center">總耗時 (秒)</th>
@@ -393,56 +207,35 @@
             </tr>
           </thead>
           <tbody id="teacherRecordsBody" class="divide-y divide-slate-800/80 text-sm">
-            <tr>
-              <td colspan="7" class="py-10 text-center text-slate-400">
-                <i class="fa-solid fa-spinner fa-spin mr-2 text-cyan-400"></i>正在載入雲端紀錄...
-              </td>
-            </tr>
+            <tr><td colspan="7" class="py-10 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2 text-cyan-400"></i>正在載入雲端紀錄...</td></tr>
           </tbody>
         </table>
       </div>
     </section>
-
   </main>
 
-  <!-- ==================== 教師密碼驗證彈窗 ==================== -->
+  <!-- 教師密碼驗證彈窗 -->
   <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card w-full max-w-sm rounded-2xl p-6 relative">
-      <button id="closeTeacherModalBtn" class="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer">
-        <i class="fa-solid fa-xmark text-xl"></i>
-      </button>
-      <h3 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
-        <i class="fa-solid fa-lock text-amber-400"></i>教師身分驗證
-      </h3>
+      <button id="closeTeacherModalBtn" class="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
+      <h3 class="text-lg font-bold text-white mb-1 flex items-center gap-2"><i class="fa-solid fa-lock text-amber-400"></i>教師身分驗證</h3>
       <p class="text-xs text-slate-400 mb-4">請輸入教師專屬密碼以檢視即時學習評量儀表板</p>
-      <div id="teacherAuthBox" class="space-y-4">
-        <input id="teacher-code-input" name="teacher-code-input" type="text" placeholder="請輸入教師密碼"
-          autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"
-          class="masked-code-input w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 text-white outline-none" />
-        <div id="teacherPwdError" class="hidden text-xs text-rose-400 flex items-center gap-1.5">
-          <i class="fa-solid fa-circle-xmark"></i>密碼錯誤，請重新輸入！
-        </div>
-        <button id="teacherAuthBtn" type="button"
-          class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold cursor-pointer transition">
-          驗證並進入後台
-        </button>
+      <div class="space-y-4">
+        <input id="teacher-code-input" type="text" placeholder="請輸入教師密碼" autocomplete="off" class="masked-code-input w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 text-white outline-none" />
+        <div id="teacherPwdError" class="hidden text-xs text-rose-400 flex items-center gap-1.5"><i class="fa-solid fa-circle-xmark"></i>密碼錯誤，請重新輸入！</div>
+        <button id="teacherAuthBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold cursor-pointer">驗證並進入後台</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 固定版權頁尾 ==================== -->
   <footer class="w-full border-t border-slate-800/80 bg-slate-950/75 py-3.5 px-4 text-center text-xs sm:text-sm text-slate-400 mt-8">
     (Ｃ) 2026 Zheng-Yi Wang，請尊重智慧財產權
   </footer>
 
-  <!-- ==================== 核心邏輯與 Firebase v11 模組 ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    /* =========================================================================
-       1. Firebase 初始化與雲端狀態管理（已寫入您的專屬專案金鑰）
-       ========================================================================= */
     const firebaseConfig = {
       apiKey: "AIzaSyAJcnCNMjhCTGP0ssXpRwBTv40eeu-OQB0",
       authDomain: "timezone-bootcamp.firebaseapp.com",
@@ -453,349 +246,366 @@
       measurementId: "G-J4V6L2BJWR"
     };
 
-    let db = null;
-    let firebaseReady = false;
-    let unsubscribeTeacher = null;
-
+    let db = null, firebaseReady = false, unsubscribeTeacher = null;
     const cloudStatusBadge = document.getElementById('cloudStatusBadge');
 
-    function initFirebase() {
-      try {
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        firebaseReady = true;
-        cloudStatusBadge.textContent = "雲端已連線";
-        cloudStatusBadge.className = "text-emerald-400 font-semibold";
-      } catch (err) {
-        console.error("Firebase 初始化失敗:", err);
-        cloudStatusBadge.textContent = "離線展示模式";
-        cloudStatusBadge.className = "text-rose-400";
-      }
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      firebaseReady = true;
+      cloudStatusBadge.textContent = "雲端已連線";
+      cloudStatusBadge.className = "text-emerald-400 font-semibold";
+    } catch (err) {
+      console.error("Firebase 初始化失敗:", err);
+      cloudStatusBadge.textContent = "離線展示模式";
+      cloudStatusBadge.className = "text-rose-400";
     }
 
-    // 取得 student_records 集合參考
-    function getRecordsCollectionRef() {
-      return collection(db, "student_records");
-    }
-
-    /* =========================================================================
-       2. 遊戲狀態與四關教學資料定義
-       ========================================================================= */
-    const state = {
-      studentName: '',
-      currentStage: 0, // 0 ~ 3
-      attempts: [0, 0, 0, 0],
-      stageCleared: [false, false, false, false],
-      startTime: 0,
-      totalSeconds: 0,
-      timerInterval: null,
-      animFrameId: null
-    };
-
-    // 各關卡模擬互動狀態
-    const simState = {
-      // Level 1: 地球自轉（UTC 小時 0~24）
-      l1UtcHour: 4.0,
-      l1Playing: true,
-      // Level 2: 24 時區掃描儀（經度 -180 ~ +180）
-      l2Lon: 120,
-      // Level 3: 雙城市時空連線
-      l3PairIndex: 0,
-      l3BaseHour: 23,
-      // Level 4: 國際換日線跨年挑戰
-      l4DateLabel: '1 月 1 日 01:00',
-      l4PlaneProgress: 0, // 0~1
-      l4Direction: null,  // 'east' | 'west' | null
-      l4Flying: false,
-      l4Particles: [],
-      l4Crossed: false
-    };
+    const state = { studentName: '', currentStage: 0, attempts: [0, 0, 0, 0], stageCleared: [false, false, false, false], startTime: 0, totalSeconds: 0, timerInterval: null, animFrameId: null };
+    const simState = { l1UtcHour: 4.0, l1Playing: true, l2Lon: 120, l3PairIndex: 0, l3BaseHour: 23, l4DateLabel: '1 月 1 日 01:00', l4PlaneProgress: 0, l4Direction: null, l4Flying: false };
 
     const L3_PAIRS = [
       { label: '臺北 (GMT+8) ↔ 東京 (GMT+9)', base: { name: '臺北', tz: 8 }, target: { name: '東京', tz: 9 } },
       { label: '臺北 (GMT+8) ↔ 倫敦 (GMT 0)', base: { name: '臺北', tz: 8 }, target: { name: '倫敦', tz: 0 } },
       { label: '倫敦 (GMT 0) ↔ 舊金山 (GMT-8)', base: { name: '倫敦', tz: 0 }, target: { name: '舊金山', tz: -8 } },
-      { label: '臺北 (GMT+8) ↔ 越南河內 (GMT+7)', base: { name: '臺北', tz: 8 }, target: { name: '河內', tz: 7 } }
+      { label: '臺北 (GMT+8) ↔ 河內 (GMT+7)', base: { name: '臺北', tz: 8 }, target: { name: '河內', tz: 7 } }
     ];
 
     const STAGES = [
       {
-        badge: 'LEVEL 1 / 4',
-        title: '第 1 關：地球自轉與日出順序（為何會有時差？）',
-        concept: '地球由<strong>西向東自轉</strong>（從北極上空俯視為<strong>逆時針</strong>方向），每 24 小時自轉 360°，也就是<strong>每小時轉動 15°</strong>。由於太陽從東方升起，東邊的地區會比西邊更早面向太陽，因此<strong>東邊時間較快、西邊時間較慢</strong>。',
+        badge: 'LEVEL 1 / 4', title: '第 1 關：地球自轉與日出順序（為何會有時差？）',
+        concept: '地球由<strong>西向東自轉</strong>（北極上空俯視為<strong>逆時針</strong>），每小時轉動 <strong>15°</strong>。太陽從東方升起，東邊會比西邊更早面向太陽，因此<strong>東邊時間較快、西邊時間較慢</strong>。',
         simTitle: '北極上空俯視：地球自轉與日出模擬器',
-        question: '透過上方模擬動畫觀察，地球由西向東自轉（北極俯視為逆時針），每小時轉 15 度。請問臺北（120°E）與倫敦（0°）相比，哪一個城市會先看到日出？時間誰比較快？',
-        options: [
-          'A. 倫敦先看到日出，倫敦時間較快',
-          'B. 臺北先看到日出，臺北時間較快',
-          'C. 兩地同時看到日出，時間完全相同'
-        ],
-        correctIndex: 1,
-        explanation: '正確！地球由西向東（逆時針）自轉，位於東經 120° 的臺北會比 0° 經線的倫敦更早轉入陽光照射區，因此臺北先看到日出，時間也比倫敦快 8 小時！'
+        question: '透過上方模擬動畫觀察，地球由西向東自轉（逆時針），每小時轉 15 度。請問臺北（120°E）與倫敦（0°）相比，哪一個城市會先看到日出？時間誰比較快？',
+        options: ['A. 倫敦先看到日出，倫敦時間較快', 'B. 臺北先看到日出，臺北時間較快', 'C. 兩地同時看到日出，時間完全相同'],
+        correctIndex: 1, explanation: '正確！東經 120° 的臺北會比 0° 經線的倫敦更早轉入陽光照射區，因此臺北先看到日出，時間也比倫敦快 8 小時！'
       },
       {
-        badge: 'LEVEL 2 / 4',
-        title: '第 2 關：全球 24 時區與格林威治標準時間（GMT）',
-        concept: '1884 年國際訂定通過英國倫敦格林威治的 0° 經線為<strong>「本初經線」（GMT 0）</strong>。全球每 <strong>15° 經度</strong>劃為一個時區，共分為 <strong>24 個時區</strong>，每個時區以中央經線向東、西各跨 <strong>7.5°</strong>。臺灣位於東經 120°～122°，落在 112.5°E～127.5°E 之間，屬於<strong>東 8 區（GMT+8）</strong>。',
+        badge: 'LEVEL 2 / 4', title: '第 2 關：全球 24 時區與格林威治標準時間（GMT）',
+        concept: '1884 年訂定通過倫敦格林威治的 0° 經線為<strong>「本初經線」（GMT 0）</strong>。全球每 <strong>15° 經度</strong>劃為一個時區，共 <strong>24 個時區</strong>，每區以中央經線向東、西各跨 7.5°。臺灣（120°E～122°E）屬於<strong>東 8 區（GMT+8）</strong>。',
         simTitle: '全球 24 時區經度掃描儀',
         question: '操作經度掃描儀後，請問全球以每幾度經度劃分為一個時區？位於東經 120°～122° 的臺灣屬於哪一個時區？',
-        options: [
-          'A. 每 15 度一時區，臺灣屬 GMT+8',
-          'B. 每 10 度一時區，臺灣屬 GMT+12',
-          'C. 每 30 度一時區，臺灣屬 GMT-8'
-        ],
-        correctIndex: 0,
-        explanation: '答對了！地球自轉一圈 360° ÷ 24 小時 ＝ 每小時 15°，所以每 15° 劃為一個時區；臺灣（120°E～122°E）以 120°E 為中央經線，屬於 GMT+8（東 8 區）。'
+        options: ['A. 每 15 度一時區，臺灣屬 GMT+8', 'B. 每 10 度一時區，臺灣屬 GMT+12', 'C. 每 30 度一時區，臺灣屬 GMT-8'],
+        correctIndex: 0, explanation: '答對了！360° ÷ 24 小時 ＝ 每小時 15°；臺灣以 120°E 為中央經線，屬於 GMT+8（東 8 區）。'
       },
       {
-        badge: 'LEVEL 3 / 4',
-        title: '第 3 關：時差計算實戰——「往東加、往西減」',
-        concept: '計算時差的黃金口訣：<strong>「時間往東（右）加、往西（左）減」</strong>。每向東跨一個時區加 1 小時，向西跨一個時區減 1 小時。例如：倫敦（GMT 0）為 00:00 時，臺北（GMT+8）為 08:00，舊金山（GMT-8）為前一天 16:00；鄰國日本（GMT+9）比臺灣快 1 小時，越南（GMT+7）比臺灣慢 1 小時。',
+        badge: 'LEVEL 3 / 4', title: '第 3 關：時差計算實戰——「往東加、往西減」',
+        concept: '計算時差口訣：<strong>「時間往東（右）加、往西（左）減」</strong>。每向東跨一個時區加 1 小時，向西減 1 小時。例如日本（GMT+9）比臺灣（GMT+8）快 1 小時，越南（GMT+7）比臺灣慢 1 小時。',
         simTitle: '雙城市時空連線儀',
         question: '小明玩一款日本手機遊戲，發現遊戲固定在「臺灣時間晚上 11:00」換日更新（此時日本剛好是午夜 12:00）。請問日本（GMT+9）的時間比臺灣（GMT+8）快還是慢幾小時？',
-        options: [
-          'A. 日本比臺灣慢 1 小時',
-          'B. 日本比臺灣快 1 小時',
-          'C. 日本比臺灣快 2 小時'
-        ],
-        correctIndex: 1,
-        explanation: '完全正確！日本位於 GMT+9，臺灣位於 GMT+8，日本在臺灣東方一個時區，依「往東加」原則，日本比臺灣快 1 小時（臺灣 23:00 時，日本已是隔天 00:00）。'
+        options: ['A. 日本比臺灣慢 1 小時', 'B. 日本比臺灣快 1 小時', 'C. 日本比臺灣快 2 小時'],
+        correctIndex: 1, explanation: '完全正確！日本（GMT+9）在臺灣（GMT+8）東方一個時區，依「往東加」原則，日本比臺灣快 1 小時。'
       },
       {
-        badge: 'LEVEL 4 / 4',
-        title: '第 4 關：國際換日線與跨年大挑戰（180° 經線）',
-        concept: '經度 180° 線定為<strong>「國際換日線」</strong>，東西兩側日期相差一天（24 小時）；為避免分割同一個國家或群島，換日線在太平洋上呈彎曲折線。<strong>由東半球「向東」越過換日線（東經→西經），日期要「減一天」</strong>；<strong>由西半球「向西」越過換日線（西經→東經），日期要「加一天」</strong>。',
+        badge: 'LEVEL 4 / 4', title: '第 4 關：國際換日線與跨年大挑戰（180° 經線）',
+        concept: '180° 經線定為<strong>「國際換日線」</strong>，東西兩側日期相差一天。<strong>由東半球「向東」越過換日線（東經→西經），日期要「減一天」</strong>；<strong>由西半球「向西」越過換日線（西經→東經），日期要「加一天」</strong>。',
         simTitle: '太平洋跨日航線模擬器（180° 國際換日線）',
-        question: '（會考素養題）小雅在東半球的澳洲雪梨（151°E）欣賞完 1 月 1 日跨年煙火後，立刻搭飛機「向東」越過國際換日線，飛往西半球的島嶼（160°W）。為了再跨一次年，越過國際換日線時日期應該如何調整？',
-        options: [
-          'A. 日期加一天（變為 1 月 2 日）',
-          'B. 日期減一天（回到 12 月 31 日）',
-          'C. 日期不變，只需調整小時'
-        ],
-        correctIndex: 1,
-        explanation: '太棒了！由東半球向東越過國際換日線進入西半球，日期要「減一天」，因此小雅會從 1 月 1 日回到 12 月 31 日，成功體驗跨年兩次的神奇旅程！'
+        question: '（會考素養題）小雅在東半球的澳洲雪梨（151°E）看完 1 月 1 日跨年煙火後，搭飛機「向東」越過國際換日線飛往西半球（160°W）。越過換日線時日期應該如何調整？',
+        options: ['A. 日期加一天（變為 1 月 2 日）', 'B. 日期減一天（回到 12 月 31 日）', 'C. 日期不變，只需調整小時'],
+        correctIndex: 1, explanation: '太棒了！由東半球向東越過國際換日線進入西半球，日期要「減一天」，從 1 月 1 日回到 12 月 31 日，成功跨年兩次！'
       }
     ];
 
-    /* =========================================================================
-       3. DOM 元素與畫面切換
-       ========================================================================= */
-    const views = {
-      login: document.getElementById('loginView'),
-      game: document.getElementById('gameView'),
-      result: document.getElementById('resultView'),
-      teacher: document.getElementById('teacherView')
-    };
+    const views = { login: document.getElementById('loginView'), game: document.getElementById('gameView'), result: document.getElementById('resultView'), teacher: document.getElementById('teacherView') };
     const gameHeader = document.getElementById('gameHeader');
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
 
-    function showView(viewKey) {
+    function showView(key) {
       Object.values(views).forEach(el => el.classList.add('hidden'));
-      views[viewKey].classList.remove('hidden');
-      if (viewKey === 'game') {
-        gameHeader.classList.remove('hidden');
-      } else {
-        gameHeader.classList.add('hidden');
-      }
+      views[key].classList.remove('hidden');
+      gameHeader.classList.toggle('hidden', key !== 'game');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    const formatTimer = sec => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    const formatHour = h => { const n = ((h % 24) + 24) % 24; const hh = Math.floor(n); return `${String(hh).padStart(2, '0')}:${String(Math.floor((n - hh) * 60)).padStart(2, '0')}`; };
+    const escapeHtml = str => String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
-    function formatTimer(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return `${m}:${s}`;
-    }
-
-    function formatHour(h) {
-      let norm = ((h % 24) + 24) % 24;
-      const hh = Math.floor(norm);
-      const mm = Math.floor((norm - hh) * 60);
-      return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-    }
-
-    /* =========================================================================
-       4. 學生登入與計時器
-       ========================================================================= */
-    const studentLoginBtn = document.getElementById('studentLoginBtn');
-    const studentNameInput = document.getElementById('studentNameInput');
-    const classCodeInput = document.getElementById('class-code-input');
-    const loginErrorMsg = document.getElementById('loginErrorMsg');
-    const loginErrorText = document.getElementById('loginErrorText');
-
+    // 學生登入
     function handleStudentLogin() {
-      const name = studentNameInput.value.trim();
-      const code = classCodeInput.value.trim();
-
-      if (!name) {
-        loginErrorText.textContent = '請填寫你的「姓名 / 座號」才能開始特訓！';
-        loginErrorMsg.classList.remove('hidden');
-        return;
-      }
-      if (code !== '1234') {
-        loginErrorText.textContent = '教室專屬密碼錯誤（提示：預設密碼為 1234）。';
-        loginErrorMsg.classList.remove('hidden');
-        return;
-      }
-
-      loginErrorMsg.classList.add('hidden');
-      state.studentName = name;
-      state.currentStage = 0;
-      state.attempts = [0, 0, 0, 0];
-      state.stageCleared = [false, false, false, false];
-      state.startTime = Date.now();
-      state.totalSeconds = 0;
-
+      const name = document.getElementById('studentNameInput').value.trim();
+      const code = document.getElementById('class-code-input').value.trim();
+      const errBox = document.getElementById('loginErrorMsg');
+      const errTxt = document.getElementById('loginErrorText');
+      if (!name) { errTxt.textContent = '請填寫「姓名 / 座號」！'; errBox.classList.remove('hidden'); return; }
+      if (code !== '1234') { errTxt.textContent = '教室專屬密碼錯誤（預設 1234）。'; errBox.classList.remove('hidden'); return; }
+      errBox.classList.add('hidden');
+      state.studentName = name; state.currentStage = 0; state.attempts = [0, 0, 0, 0]; state.stageCleared = [false, false, false, false];
+      state.startTime = Date.now(); state.totalSeconds = 0;
       document.getElementById('hudStudentName').textContent = name;
       document.getElementById('hudTimer').textContent = '00:00';
-
       if (state.timerInterval) clearInterval(state.timerInterval);
       state.timerInterval = setInterval(() => {
         state.totalSeconds = Math.floor((Date.now() - state.startTime) / 1000);
         document.getElementById('hudTimer').textContent = formatTimer(state.totalSeconds);
       }, 500);
-
-      showView('game');
-      loadStage(0);
-      startCanvasLoop();
+      showView('game'); loadStage(0); startCanvasLoop();
     }
+    document.getElementById('studentLoginBtn').addEventListener('click', handleStudentLogin);
+    ['studentNameInput', 'class-code-input'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') handleStudentLogin(); }));
 
-    studentLoginBtn.addEventListener('click', handleStudentLogin);
-    [studentNameInput, classCodeInput].forEach((inputEl) => {
-      inputEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          handleStudentLogin();
-        }
-      });
-    });
-
-    /* =========================================================================
-       5. 關卡載入與測驗驗證邏輯
-       ========================================================================= */
+    // 關卡載入與測驗
     function loadStage(index) {
       state.currentStage = index;
       const stage = STAGES[index];
-
-      // 更新 HUD
       document.getElementById('hudStageText').textContent = `${index + 1} / 4`;
       document.getElementById('hudProgressBar').style.width = `${((index + 1) / 4) * 100}%`;
-
-      // 更新文字內容
       document.getElementById('stageBadge').textContent = stage.badge;
       document.getElementById('stageTitle').textContent = stage.title;
       document.getElementById('stageConcept').innerHTML = stage.concept;
       document.getElementById('simTitle').textContent = stage.simTitle;
       document.getElementById('currentAttemptCount').textContent = state.attempts[index];
-
-      // 重置測驗區
       document.getElementById('quizQuestion').textContent = stage.question;
-      const optionsBox = document.getElementById('quizOptions');
-      optionsBox.innerHTML = '';
-      const feedbackBox = document.getElementById('quizFeedback');
-      feedbackBox.classList.add('hidden');
+      document.getElementById('quizFeedback').classList.add('hidden');
       document.getElementById('nextStageWrapper').classList.add('hidden');
 
+      const optionsBox = document.getElementById('quizOptions');
+      optionsBox.innerHTML = '';
       stage.options.forEach((optText, optIdx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'w-full text-left px-4 py-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 hover:border-cyan-400/70 text-slate-100 font-medium transition flex items-center gap-3 cursor-pointer';
-        btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center text-xs font-bold text-cyan-300 shrink-0">${['A', 'B', 'C'][optIdx]}</span><span>${optText.slice(3)}</span>`;
+        btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center text-xs font-bold text-cyan-300 shrink-0">${['A','B','C'][optIdx]}</span><span>${optText.slice(3)}</span>`;
         btn.addEventListener('click', () => handleAnswer(index, optIdx, btn));
         optionsBox.appendChild(btn);
       });
-
-      // 注入該關專屬互動控制 UI
       renderStageControls(index);
       resizeCanvas();
     }
 
-    function handleAnswer(stageIdx, selectedIdx, clickedBtn) {
+    function handleAnswer(stageIdx, selectedIdx, btn) {
       if (state.stageCleared[stageIdx]) return;
-
       state.attempts[stageIdx] += 1;
       document.getElementById('currentAttemptCount').textContent = state.attempts[stageIdx];
-
       const stage = STAGES[stageIdx];
-      const feedbackBox = document.getElementById('quizFeedback');
-      feedbackBox.classList.remove('hidden');
-
+      const fb = document.getElementById('quizFeedback');
+      fb.classList.remove('hidden');
       if (selectedIdx === stage.correctIndex) {
         state.stageCleared[stageIdx] = true;
-        clickedBtn.classList.remove('border-slate-700', 'bg-slate-900/90');
-        clickedBtn.classList.add('border-emerald-400', 'bg-emerald-500/20', 'text-emerald-200');
-
-        feedbackBox.className = 'mt-4 p-4 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 text-sm leading-relaxed';
-        feedbackBox.innerHTML = `<div class="font-bold text-emerald-300 mb-1"><i class="fa-solid fa-circle-check mr-1.5"></i>答對了！太厲害了！</div><p>${stage.explanation}</p>`;
-
-        const nextBtnText = document.getElementById('nextStageBtnText');
-        nextBtnText.textContent = stageIdx === 3 ? '完成特訓看成績' : '前往下一關';
+        btn.classList.add('border-emerald-400', 'bg-emerald-500/20', 'text-emerald-200');
+        fb.className = 'mt-4 p-4 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 text-sm';
+        fb.innerHTML = `<div class="font-bold text-emerald-300 mb-1"><i class="fa-solid fa-circle-check mr-1.5"></i>答對了！</div><p>${stage.explanation}</p>`;
+        document.getElementById('nextStageBtnText').textContent = stageIdx === 3 ? '完成特訓看成績' : '前往下一關';
         document.getElementById('nextStageWrapper').classList.remove('hidden');
       } else {
-        clickedBtn.classList.add('border-rose-500', 'bg-rose-500/15');
-        feedbackBox.className = 'mt-4 p-4 rounded-xl bg-rose-500/15 border border-rose-500/50 text-rose-200 text-sm leading-relaxed';
-        feedbackBox.innerHTML = `<div class="font-bold text-rose-300 mb-1"><i class="fa-solid fa-circle-xmark mr-1.5"></i>再想想看喔！</div><p>提示：試著操作上方的互動模擬器，觀察動畫中的變化後再選一次！</p>`;
+        btn.classList.add('border-rose-500', 'bg-rose-500/15');
+        fb.className = 'mt-4 p-4 rounded-xl bg-rose-500/15 border border-rose-500/50 text-rose-200 text-sm';
+        fb.innerHTML = `<div class="font-bold text-rose-300 mb-1"><i class="fa-solid fa-circle-xmark mr-1.5"></i>再想想看喔！</div><p>提示：操作上方互動模擬器觀察變化後再選一次！</p>`;
+      }
+    }
+    document.getElementById('nextStageBtn').addEventListener('click', () => state.currentStage < 3 ? loadStage(state.currentStage + 1) : finishGame());
+
+    // 各關互動控制面板
+    function renderStageControls(idx) {
+      const box = document.getElementById('simControls');
+      if (idx === 0) {
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button id="l1ToggleBtn" class="px-4 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-sm font-bold cursor-pointer"><i class="fa-solid fa-pause mr-1"></i>暫停 / 播放自轉</button>
+            <div class="flex-1 min-w-[200px] flex items-center gap-3">
+              <span class="text-xs text-slate-300 whitespace-nowrap">倫敦 UTC 時間</span>
+              <input id="l1Slider" type="range" min="0" max="24" step="0.25" value="${simState.l1UtcHour}" class="w-full" />
+              <span id="l1Val" class="font-mono text-sm text-amber-300 w-14 text-right">${formatHour(simState.l1UtcHour)}</span>
+            </div>
+          </div>`;
+        document.getElementById('l1ToggleBtn').addEventListener('click', () => { simState.l1Playing = !simState.l1Playing; });
+        document.getElementById('l1Slider').addEventListener('input', e => { simState.l1Playing = false; simState.l1UtcHour = parseFloat(e.target.value); document.getElementById('l1Val').textContent = formatHour(simState.l1UtcHour); });
+      } else if (idx === 1) {
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="text-xs text-slate-300">拖曳經度掃描：</span>
+            <input id="l2Slider" type="range" min="-180" max="180" step="1" value="${simState.l2Lon}" class="flex-1 min-w-[180px]" />
+            <span id="l2Val" class="font-mono text-sm font-bold text-cyan-300 w-24 text-right">120°E (GMT+8)</span>
+            <button id="l2TwBtn" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold cursor-pointer">定位臺灣 (120°E)</button>
+          </div>`;
+        const updateL2 = v => {
+          simState.l2Lon = v;
+          const tz = Math.round(v / 15);
+          document.getElementById('l2Val').textContent = `${Math.abs(v)}°${v >= 0 ? 'E' : 'W'} (GMT${tz >= 0 ? '+' + tz : tz})`;
+        };
+        document.getElementById('l2Slider').addEventListener('input', e => updateL2(parseInt(e.target.value, 10)));
+        document.getElementById('l2TwBtn').addEventListener('click', () => { document.getElementById('l2Slider').value = 120; updateL2(120); });
+      } else if (idx === 2) {
+        box.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap gap-2">${L3_PAIRS.map((p, i) => `<button data-pair="${i}" class="l3-pair-btn px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${i === simState.l3PairIndex ? 'bg-cyan-500/30 border-cyan-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'}">${p.label}</button>`).join('')}</div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-slate-300 whitespace-nowrap">調整基準城市時間：</span>
+              <input id="l3Slider" type="range" min="0" max="23" step="1" value="${simState.l3BaseHour}" class="flex-1" />
+              <span id="l3Val" class="font-mono text-sm text-amber-300 w-14 text-right">${formatHour(simState.l3BaseHour)}</span>
+            </div>
+          </div>`;
+        box.querySelectorAll('.l3-pair-btn').forEach(b => b.addEventListener('click', () => { simState.l3PairIndex = parseInt(b.dataset.pair, 10); renderStageControls(2); }));
+        document.getElementById('l3Slider').addEventListener('input', e => { simState.l3BaseHour = parseInt(e.target.value, 10); document.getElementById('l3Val').textContent = formatHour(simState.l3BaseHour); });
+      } else {
+        simState.l4Flying = false; simState.l4PlaneProgress = 0; simState.l4Direction = null; simState.l4DateLabel = '1 月 1 日 01:00（雪梨出發）';
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex gap-2">
+              <button id="l4EastBtn" class="px-4 py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs sm:text-sm font-bold cursor-pointer"><i class="fa-solid fa-plane-departure mr-1"></i>向東飛越換日線（東經→西經）</button>
+              <button id="l4WestBtn" class="px-4 py-2 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-bold cursor-pointer"><i class="fa-solid fa-plane-arrival mr-1"></i>向西飛越換日線（西經→東經）</button>
+            </div>
+            <span id="l4Status" class="text-xs sm:text-sm font-bold text-cyan-300">${simState.l4DateLabel}</span>
+          </div>`;
+        document.getElementById('l4EastBtn').addEventListener('click', () => { simState.l4Direction = 'east'; simState.l4PlaneProgress = 0; simState.l4Flying = true; });
+        document.getElementById('l4WestBtn').addEventListener('click', () => { simState.l4Direction = 'west'; simState.l4PlaneProgress = 0; simState.l4Flying = true; });
       }
     }
 
-    document.getElementById('nextStageBtn').addEventListener('click', () => {
-      if (state.currentStage < 3) {
-        loadStage(state.currentStage + 1);
-      } else {
-        finishGame();
+    // Canvas 繪圖引擎
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function startCanvasLoop() {
+      if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
+      function loop() {
+        const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+        if (state.currentStage === 0) drawLevel1(w, h);
+        else if (state.currentStage === 1) drawLevel2(w, h);
+        else if (state.currentStage === 2) drawLevel3(w, h);
+        else drawLevel4(w, h);
+        state.animFrameId = requestAnimationFrame(loop);
       }
-    });
+      loop();
+    }
 
-    /* =========================================================================
-       8. 結算畫面與自動上傳 Firebase（含具體錯誤代碼與重試機制）
-       ========================================================================= */
-    let lastSubmittedAtText = '';
+    function drawLevel1(w, h) {
+      if (simState.l1Playing) {
+        simState.l1UtcHour = (simState.l1UtcHour + 0.03) % 24;
+        const sl = document.getElementById('l1Slider'); const vl = document.getElementById('l1Val');
+        if (sl && vl) { sl.value = simState.l1UtcHour; vl.textContent = formatHour(simState.l1UtcHour); }
+      }
+      const cx = w * 0.42, cy = h * 0.52, r = Math.min(w, h) * 0.34;
+      // 陽光（右側射入）
+      const sunGrad = ctx.createLinearGradient(w, 0, cx - r, 0);
+      sunGrad.addColorStop(0, 'rgba(251,191,36,0.28)'); sunGrad.addColorStop(1, 'rgba(251,191,36,0)');
+      ctx.fillStyle = sunGrad; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('☀ 太陽光方向', w - 120, 32);
 
+      // 地球本體（右亮左暗）
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#0f172a'; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2); ctx.fillStyle = '#1d4ed8'; ctx.fill();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+      // 城市角度（北極俯視逆時針，太陽在右側 0 rad）
+      const baseAngle = (simState.l1UtcHour - 12) * (Math.PI / 12);
+      const cities = [
+        { name: '倫敦 0°', lon: 0, color: '#f472b6' },
+        { name: '臺北 120°E', lon: 120, color: '#34d399' }
+      ];
+      cities.forEach(c => {
+        const ang = -(baseAngle + (c.lon * Math.PI) / 180);
+        const px = cx + Math.cos(ang) * r, py = cy + Math.sin(ang) * r;
+        ctx.strokeStyle = c.color; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+        ctx.fillStyle = c.color; ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 13px sans-serif'; ctx.fillText(`${c.name} (${formatHour(simState.l1UtcHour + c.lon / 15)})`, px + 10, py + 4);
+      });
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('北極點 N（逆時針自轉 ↺）', cx - 72, cy + r + 24);
+    }
+
+    function drawLevel2(w, h) {
+      const pad = 30, mapW = w - pad * 2, mapY = 60, mapH = h - 120;
+      for (let tz = -12; tz <= 12; tz++) {
+        const x = pad + ((tz + 12) / 24) * mapW;
+        const bw = mapW / 24;
+        ctx.fillStyle = tz === 8 ? 'rgba(52,211,153,0.28)' : (tz % 2 === 0 ? 'rgba(30,41,59,0.7)' : 'rgba(15,23,42,0.7)');
+        ctx.fillRect(x, mapY, bw, mapH);
+        ctx.strokeStyle = 'rgba(148,163,184,0.2)'; ctx.strokeRect(x, mapY, bw, mapH);
+        if (tz % 2 === 0 && tz < 12) { ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.fillText(tz >= 0 ? `+${tz}` : `${tz}`, x + 2, mapY + mapH + 16); }
+      }
+      // 掃描線
+      const sx = pad + ((simState.l2Lon + 180) / 360) * mapW;
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sx, mapY - 12); ctx.lineTo(sx, mapY + mapH + 6); ctx.stroke();
+      const tz = Math.round(simState.l2Lon / 15);
+      const centerLon = tz * 15;
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(`目前經度：${Math.abs(simState.l2Lon)}°${simState.l2Lon >= 0 ? 'E' : 'W'}  ｜  時區：GMT${tz >= 0 ? '+' + tz : tz}  ｜  中央經線：${Math.abs(centerLon)}°${centerLon >= 0 ? 'E' : 'W'}`, pad, 36);
+      ctx.fillStyle = '#34d399'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('★ 臺灣 GMT+8 (112.5°E~127.5°E)', pad + (20 / 24) * mapW - 80, mapY + 22);
+    }
+
+    function drawLevel3(w, h) {
+      const pair = L3_PAIRS[simState.l3PairIndex];
+      const diff = pair.target.tz - pair.base.tz;
+      const targetRaw = simState.l3BaseHour + diff;
+      const dayShift = targetRaw >= 24 ? '（隔天）' : (targetRaw < 0 ? '（前一天）' : '（同一天）');
+      const lx = w * 0.25, rx = w * 0.75, cy = h * 0.5;
+      // 連線箭頭
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.moveTo(lx + 70, cy); ctx.lineTo(rx - 70, cy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`時差：${diff >= 0 ? '+' : ''}${diff} 小時（${diff >= 0 ? '往東加' : '往西減'}）`, w / 2, cy - 18);
+
+      // 兩張城市時間卡
+      [[lx, pair.base.name, `GMT${pair.base.tz >= 0 ? '+' + pair.base.tz : pair.base.tz}`, formatHour(simState.l3BaseHour), '基準時間', '#38bdf8'],
+       [rx, pair.target.name, `GMT${pair.target.tz >= 0 ? '+' + pair.target.tz : pair.target.tz}`, formatHour(targetRaw), dayShift, '#34d399']].forEach(([x, name, tz, time, sub, col]) => {
+        ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.strokeStyle = col; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(x - 85, cy - 65, 170, 130, 16); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = col; ctx.font = 'bold 16px sans-serif'; ctx.fillText(`${name} (${tz})`, x, cy - 30);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 30px monospace'; ctx.fillText(time, x, cy + 12);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif'; ctx.fillText(sub, x, cy + 42);
+      });
+      ctx.textAlign = 'left';
+    }
+
+    function drawLevel4(w, h) {
+      const midX = w / 2;
+      ctx.fillStyle = 'rgba(14,165,233,0.12)'; ctx.fillRect(0, 0, midX, h);
+      ctx.fillStyle = 'rgba(245,158,11,0.12)'; ctx.fillRect(midX, 0, midX, h);
+      // 彎曲的 180° 國際換日線
+      ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(midX, 20); ctx.lineTo(midX + 18, h * 0.35); ctx.lineTo(midX - 15, h * 0.65); ctx.lineTo(midX, h - 20); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#fda4af'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('180° 國際換日線', midX, 36);
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 16px sans-serif'; ctx.fillText('東半球（東經 E）｜1 月 1 日', w * 0.25, 65);
+      ctx.fillStyle = '#fbbf24'; ctx.fillText('西半球（西經 W）｜12 月 31 日', w * 0.75, 65);
+
+      if (simState.l4Flying) {
+        simState.l4PlaneProgress += 0.012;
+        if (simState.l4PlaneProgress >= 1) { simState.l4PlaneProgress = 1; simState.l4Flying = false; }
+      }
+      const p = simState.l4PlaneProgress;
+      const px = simState.l4Direction === 'west' ? w * 0.8 - p * (w * 0.6) : w * 0.2 + p * (w * 0.6);
+      const py = h * 0.55;
+      ctx.font = '28px sans-serif'; ctx.fillText(simState.l4Direction === 'west' ? '🛩️' : '✈️', px, py);
+
+      if (simState.l4Direction === 'east') {
+        simState.l4DateLabel = p > 0.5 ? '已向東越線 → 日期減一天：12 月 31 日！' : '雪梨出發（1 月 1 日）→ 向東飛行中...';
+      } else if (simState.l4Direction === 'west') {
+        simState.l4DateLabel = p > 0.5 ? '已向西越線 → 日期加一天：1 月 1 日！' : '西半球出發（12 月 31 日）→ 向西飛行中...';
+      }
+      const st = document.getElementById('l4Status'); if (st) st.textContent = simState.l4DateLabel;
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(simState.l4DateLabel, w / 2, h - 30);
+      ctx.textAlign = 'left';
+    }
+
+    // 結算與上傳 Firebase
+    let lastSubmittedAtText = '', lastCreatedAtMs = 0;
     async function uploadStudentRecord() {
-      const uploadBox = document.getElementById('uploadStatusBox');
-
-      if (!firebaseReady) {
-        uploadBox.className = 'mb-6 p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-sm flex items-center justify-center gap-2';
-        uploadBox.innerHTML = '<i class="fa-solid fa-circle-info"></i><span>目前為離線模式，成績已於本機結算。</span>';
-        return;
-      }
-
-      uploadBox.className = 'mb-6 p-3.5 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-200 text-sm flex items-center justify-center gap-2';
-      uploadBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>正在將特訓紀錄上傳至雲端資料庫...</span>';
-
+      const box = document.getElementById('uploadStatusBox');
+      if (!firebaseReady) { box.innerHTML = '目前為離線模式，成績已於本機結算。'; return; }
+      box.className = 'mb-6 p-3.5 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-200 text-sm flex items-center justify-center gap-2';
+      box.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>正在上傳特訓紀錄至雲端...</span>';
       try {
-        await addDoc(getRecordsCollectionRef(), {
+        await addDoc(collection(db, "student_records"), {
           name: state.studentName,
           totalSeconds: state.totalSeconds,
           attempts: state.attempts,
+          createdAtMs: lastCreatedAtMs,
           timestamp: serverTimestamp(),
           submittedAtText: lastSubmittedAtText
         });
-        uploadBox.className = 'mb-6 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 text-sm flex items-center justify-center gap-2';
-        uploadBox.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i><span>特訓紀錄已成功上傳至教師雲端儀表板！</span>';
+        box.className = 'mb-6 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 text-sm flex items-center justify-center gap-2';
+        box.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i><span>特訓紀錄已成功上傳至教師雲端儀表板！</span>';
       } catch (err) {
         console.error('上傳失敗:', err);
-        const errCode = err?.code || 'unknown-error';
-        let hintText = '請通知老師檢查網路連線或 Firebase 專案設定。';
-        if (errCode === 'permission-denied') {
-          hintText = '請確認 Firestore 規則已發布允許讀寫。';
-        } else if (errCode === 'not-found' || errCode === 'failed-precondition') {
-          hintText = '請確認已在 Firebase 後台建立 Cloud Firestore 資料庫。';
-        } else if (errCode === 'unavailable') {
-          hintText = '無法連線至雲端伺服器，請確認網路狀態後重試。';
-        }
-
-        uploadBox.className = 'mb-6 p-4 rounded-xl bg-rose-500/15 border border-rose-500/50 text-rose-200 text-sm flex flex-col items-center gap-2.5';
-        uploadBox.innerHTML = `
-          <div class="flex items-center gap-2 font-bold text-rose-300">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-            <span>雲端上傳失敗（錯誤代碼：${escapeHtml(errCode)}）</span>
-          </div>
-          <p class="text-xs text-rose-200/90">${hintText}</p>
-          <button id="retryUploadBtn" type="button"
-            class="mt-1 px-4 py-1.5 rounded-lg bg-rose-500/30 hover:bg-rose-500/45 border border-rose-400/60 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-            <i class="fa-solid fa-rotate"></i>
-            <span>重試上傳</span>
-          </button>
-        `;
+        box.className = 'mb-6 p-4 rounded-xl bg-rose-500/15 border border-rose-500/50 text-rose-200 text-sm flex flex-col items-center gap-2';
+        box.innerHTML = `<div class="font-bold text-rose-300">雲端上傳失敗（${escapeHtml(err?.code || 'unknown')}）</div><button id="retryUploadBtn" class="px-4 py-1.5 rounded-lg bg-rose-500/30 border border-rose-400 text-white text-xs font-bold cursor-pointer">重試上傳</button>`;
         document.getElementById('retryUploadBtn').addEventListener('click', uploadStudentRecord);
       }
     }
@@ -803,143 +613,55 @@
     async function finishGame() {
       if (state.timerInterval) clearInterval(state.timerInterval);
       if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
-
       state.totalSeconds = Math.max(1, Math.floor((Date.now() - state.startTime) / 1000));
-      lastSubmittedAtText = new Date().toLocaleString('zh-TW', { hour12: false });
-
+      lastCreatedAtMs = Date.now();
+      lastSubmittedAtText = new Date(lastCreatedAtMs).toLocaleString('zh-TW', { hour12: false });
       document.getElementById('resStudentName').textContent = state.studentName;
       document.getElementById('resTotalSeconds').textContent = state.totalSeconds;
-
-      const grid = document.getElementById('resAttemptsGrid');
-      grid.innerHTML = state.attempts.map((cnt, i) => {
-        const isPerfect = cnt === 1;
-        const badgeClass = isPerfect
-          ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
-          : 'bg-rose-500/20 border-rose-400/50 text-rose-300';
-        return `
-          <div class="p-3 rounded-xl border ${badgeClass}">
-            <div class="text-xs opacity-80 mb-1">第 ${i + 1} 關</div>
-            <div class="text-lg font-extrabold">${cnt} 次</div>
-          </div>
-        `;
-      }).join('');
-
+      document.getElementById('resAttemptsGrid').innerHTML = state.attempts.map((cnt, i) => `
+        <div class="p-3 rounded-xl border ${cnt === 1 ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-rose-500/20 border-rose-400/50 text-rose-300'}">
+          <div class="text-xs opacity-80 mb-1">第 ${i + 1} 關</div><div class="text-lg font-extrabold">${cnt} 次</div>
+        </div>`).join('');
       showView('result');
       await uploadStudentRecord();
     }
+    document.getElementById('restartBtn').addEventListener('click', () => location.reload());
 
-    document.getElementById('restartBtn').addEventListener('click', () => {
-      location.reload();
-    });
-
-    /* =========================================================================
-       9. 教師雲端儀表板（隱藏式後台）
-       ========================================================================= */
+    // 教師後台
     const teacherModal = document.getElementById('teacherModal');
     const teacherCodeInput = document.getElementById('teacher-code-input');
-    const teacherPwdError = document.getElementById('teacherPwdError');
-    const teacherAuthBtn = document.getElementById('teacherAuthBtn');
-
-    document.getElementById('openTeacherModalBtn').addEventListener('click', () => {
-      teacherCodeInput.value = '';
-      teacherPwdError.classList.add('hidden');
-      teacherModal.classList.remove('hidden');
-      teacherCodeInput.focus();
-    });
-
-    document.getElementById('closeTeacherModalBtn').addEventListener('click', () => {
-      teacherModal.classList.add('hidden');
-    });
-
+    document.getElementById('openTeacherModalBtn').addEventListener('click', () => { teacherCodeInput.value = ''; document.getElementById('teacherPwdError').classList.add('hidden'); teacherModal.classList.remove('hidden'); teacherCodeInput.focus(); });
+    document.getElementById('closeTeacherModalBtn').addEventListener('click', () => teacherModal.classList.add('hidden'));
     function handleTeacherAuth() {
-      if (teacherCodeInput.value.trim() !== 'zywang') {
-        teacherPwdError.classList.remove('hidden');
-        return;
-      }
-      teacherModal.classList.add('hidden');
-      showView('teacher');
-      subscribeTeacherRecords();
+      if (teacherCodeInput.value.trim() !== 'zywang') { document.getElementById('teacherPwdError').classList.remove('hidden'); return; }
+      teacherModal.classList.add('hidden'); showView('teacher'); subscribeTeacherRecords();
     }
-
-    teacherAuthBtn.addEventListener('click', handleTeacherAuth);
-    teacherCodeInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        handleTeacherAuth();
-      }
-    });
-
-    document.getElementById('backToLoginBtn').addEventListener('click', () => {
-      if (unsubscribeTeacher) {
-        unsubscribeTeacher();
-        unsubscribeTeacher = null;
-      }
-      showView('login');
-    });
+    document.getElementById('teacherAuthBtn').addEventListener('click', handleTeacherAuth);
+    teacherCodeInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleTeacherAuth(); });
+    document.getElementById('backToLoginBtn').addEventListener('click', () => { if (unsubscribeTeacher) { unsubscribeTeacher(); unsubscribeTeacher = null; } showView('login'); });
 
     function subscribeTeacherRecords() {
       const tbody = document.getElementById('teacherRecordsBody');
-      const totalCountEl = document.getElementById('teacherTotalCount');
-
-      if (!firebaseReady) {
-        totalCountEl.textContent = '0';
-        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-amber-300"><i class="fa-solid fa-plug-circle-xmark mr-2"></i>目前未連接 Firebase 雲端資料庫，請確認網路連線。</td></tr>`;
-        return;
-      }
-
+      const totalEl = document.getElementById('teacherTotalCount');
+      if (!firebaseReady) { tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-amber-300">未連接 Firebase。</td></tr>`; return; }
       if (unsubscribeTeacher) unsubscribeTeacher();
 
-      const q = query(getRecordsCollectionRef(), orderBy("timestamp", "desc"));
-
-      unsubscribeTeacher = onSnapshot(
-        q,
-        (snapshot) => {
-          const docs = [];
-          snapshot.forEach((docSnap) => {
-            docs.push(docSnap.data());
-          });
-
-          totalCountEl.textContent = docs.length;
-
-          if (docs.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">目前尚無學生交卷紀錄。</td></tr>`;
-            return;
-          }
-
-          tbody.innerHTML = docs.map((rec) => {
-            const att = Array.isArray(rec.attempts) ? rec.attempts : [0, 0, 0, 0];
-            const badges = att.map((n) => {
-              const cls = n === 1
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
-                : 'bg-rose-500/20 text-rose-300 border-rose-400/40';
-              return `<td class="py-3 px-3 text-center"><span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${cls}">${n} 次</span></td>`;
-            }).join('');
-
-            return `
-              <tr class="hover:bg-slate-800/40 transition">
-                <td class="py-3 px-4 text-slate-300 font-mono text-xs">${rec.submittedAtText || '--'}</td>
-                <td class="py-3 px-4 font-bold text-white">${escapeHtml(rec.name || '未命名')}</td>
-                <td class="py-3 px-4 text-center font-mono font-bold text-amber-300">${rec.totalSeconds ?? 0} 秒</td>
-                ${badges}
-              </tr>
-            `;
-          }).join('');
-        },
-        (err) => {
-          console.error('教師後台監聽失敗:', err);
-          tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-rose-400">讀取雲端資料失敗，請檢查 Firebase 權限設定。</td></tr>`;
-        }
-      );
+      unsubscribeTeacher = onSnapshot(collection(db, "student_records"), (snapshot) => {
+        const docs = [];
+        snapshot.forEach(d => docs.push(d.data()));
+        docs.sort((a, b) => (b.createdAtMs || b.timestamp?.toMillis?.() || 0) - (a.createdAtMs || a.timestamp?.toMillis?.() || 0));
+        totalEl.textContent = docs.length;
+        if (!docs.length) { tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">目前尚無學生交卷紀錄。</td></tr>`; return; }
+        tbody.innerHTML = docs.map(rec => {
+          const att = Array.isArray(rec.attempts) ? rec.attempts : [0, 0, 0, 0];
+          const badges = att.map(n => `<td class="py-3 px-3 text-center"><span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${n === 1 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' : 'bg-rose-500/20 text-rose-300 border-rose-400/40'}">${n} 次</span></td>`).join('');
+          return `<tr class="hover:bg-slate-800/40"><td class="py-3 px-4 text-slate-300 font-mono text-xs">${escapeHtml(rec.submittedAtText || '--')}</td><td class="py-3 px-4 font-bold text-white">${escapeHtml(rec.name || '未命名')}</td><td class="py-3 px-4 text-center font-mono font-bold text-amber-300">${rec.totalSeconds ?? 0} 秒</td>${badges}</tr>`;
+        }).join('');
+      }, (err) => {
+        console.error('教師後台監聽失敗:', err);
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-rose-400">讀取失敗（錯誤代碼：${escapeHtml(err?.code || 'unknown')}），請確認 Firestore 規則已發布。</td></tr>`;
+      });
     }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    // 啟動 Firebase 初始化
-    initFirebase();
   </script>
 </body>
 </html>
