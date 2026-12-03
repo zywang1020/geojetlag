@@ -134,6 +134,12 @@
     .animate-float {
       animation: floatSlow 3s ease-in-out infinite;
     }
+
+    /* 教師密鑰遮罩樣式：保留隱私但不觸發瀏覽器密碼管理員警告 */
+    .masked-code-input {
+      -webkit-text-security: disc;
+      text-security: disc;
+    }
   </style>
 </head>
 
@@ -198,20 +204,22 @@
           <p class="text-sm text-slate-400 mt-1.5">互動模擬 × 視覺探索 × 4 關闖關挑戰</p>
         </div>
 
-        <form id="studentLoginForm" class="space-y-4">
+        <div id="studentLoginBox" class="space-y-4">
           <div>
             <label for="studentNameInput" class="block text-sm font-semibold text-slate-200 mb-1.5">
               <i class="fa-solid fa-id-badge text-cyan-400 mr-1.5"></i>姓名 / 座號
             </label>
-            <input id="studentNameInput" type="text" placeholder="例如：70105 王小明"
+            <input id="studentNameInput" name="student-display-name" type="text" placeholder="例如：70105 王小明"
+              autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"
               class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30 text-white placeholder-slate-500 outline-none transition" />
           </div>
 
           <div>
-            <label for="classPasswordInput" class="block text-sm font-semibold text-slate-200 mb-1.5">
-              <i class="fa-solid fa-key text-amber-400 mr-1.5"></i>教室專屬密碼
+            <label for="class-code-input" class="block text-sm font-semibold text-slate-200 mb-1.5">
+              <i class="fa-solid fa-key text-amber-400 mr-1.5"></i>教室專屬代碼
             </label>
-            <input id="classPasswordInput" type="password" placeholder="請輸入教室密碼（預設 1234）"
+            <input id="class-code-input" name="class-code-input" type="text" inputmode="numeric" placeholder="請輸入教室密碼（預設 1234）"
+              autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"
               class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30 text-white placeholder-slate-500 outline-none transition" />
           </div>
 
@@ -221,12 +229,12 @@
             <span id="loginErrorText"></span>
           </div>
 
-          <button type="submit"
+          <button id="studentLoginBtn" type="button"
             class="neon-btn w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-base shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 cursor-pointer">
             <i class="fa-solid fa-rocket"></i>
             <span>開始時空特訓</span>
           </button>
-        </form>
+        </div>
 
         <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
           <span><i class="fa-solid fa-cloud text-cyan-400 mr-1"></i>雲端狀態：<span id="cloudStatusBadge" class="text-amber-300">連線中...</span></span>
@@ -407,17 +415,18 @@
         <i class="fa-solid fa-lock text-amber-400"></i>教師身分驗證
       </h3>
       <p class="text-xs text-slate-400 mb-4">請輸入教師專屬密碼以檢視即時學習評量儀表板</p>
-      <form id="teacherAuthForm" class="space-y-4">
-        <input id="teacherPwdInput" type="password" placeholder="請輸入教師密碼"
-          class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 text-white outline-none" />
+      <div id="teacherAuthBox" class="space-y-4">
+        <input id="teacher-code-input" name="teacher-code-input" type="text" placeholder="請輸入教師密碼"
+          autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"
+          class="masked-code-input w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 text-white outline-none" />
         <div id="teacherPwdError" class="hidden text-xs text-rose-400 flex items-center gap-1.5">
           <i class="fa-solid fa-circle-xmark"></i>密碼錯誤，請重新輸入！
         </div>
-        <button type="submit"
+        <button id="teacherAuthBtn" type="button"
           class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold cursor-pointer transition">
           驗證並進入後台
         </button>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -606,23 +615,22 @@
     /* =========================================================================
        4. 學生登入與計時器
        ========================================================================= */
-    const studentLoginForm = document.getElementById('studentLoginForm');
+    const studentLoginBtn = document.getElementById('studentLoginBtn');
     const studentNameInput = document.getElementById('studentNameInput');
-    const classPasswordInput = document.getElementById('classPasswordInput');
+    const classCodeInput = document.getElementById('class-code-input');
     const loginErrorMsg = document.getElementById('loginErrorMsg');
     const loginErrorText = document.getElementById('loginErrorText');
 
-    studentLoginForm.addEventListener('submit', (e) => {
-      e.preventDefault();
+    function handleStudentLogin() {
       const name = studentNameInput.value.trim();
-      const pwd = classPasswordInput.value.trim();
+      const code = classCodeInput.value.trim();
 
       if (!name) {
         loginErrorText.textContent = '請填寫你的「姓名 / 座號」才能開始特訓！';
         loginErrorMsg.classList.remove('hidden');
         return;
       }
-      if (pwd !== '1234') {
+      if (code !== '1234') {
         loginErrorText.textContent = '教室專屬密碼錯誤（提示：預設密碼為 1234）。';
         loginErrorMsg.classList.remove('hidden');
         return;
@@ -648,6 +656,16 @@
       showView('game');
       loadStage(0);
       startCanvasLoop();
+    }
+
+    studentLoginBtn.addEventListener('click', handleStudentLogin);
+    [studentNameInput, classCodeInput].forEach((inputEl) => {
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleStudentLogin();
+        }
+      });
     });
 
     /* =========================================================================
@@ -727,747 +745,67 @@
     });
 
     /* =========================================================================
-       6. 各關卡專屬控制面板 UI
+       8. 結算畫面與自動上傳 Firebase（含具體錯誤代碼與重試機制）
        ========================================================================= */
-    function renderStageControls(stageIdx) {
-      const container = document.getElementById('simControls');
-      if (stageIdx === 0) {
-        // 第 1 關控制項
-        container.innerHTML = `
-          <div class="flex flex-col sm:flex-row items-center gap-4">
-            <button id="l1PlayBtn" class="px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 font-bold text-sm flex items-center gap-2 shrink-0 cursor-pointer">
-              <i class="fa-solid ${simState.l1Playing ? 'fa-pause' : 'fa-play'}"></i>
-              <span>${simState.l1Playing ? '暫停自轉' : '播放自轉'}</span>
-            </button>
-            <div class="w-full flex-1">
-              <div class="flex justify-between text-xs text-slate-300 mb-1.5">
-                <span>調整地球自轉（格林威治時間 UTC）</span>
-                <strong id="l1UtcLabel" class="text-amber-300 font-mono">${formatHour(simState.l1UtcHour)}</strong>
-              </div>
-              <input id="l1Slider" type="range" min="0" max="24" step="0.1" value="${simState.l1UtcHour}" class="w-full" />
-            </div>
+    let lastSubmittedAtText = '';
+
+    async function uploadStudentRecord() {
+      const uploadBox = document.getElementById('uploadStatusBox');
+
+      if (!firebaseReady) {
+        uploadBox.className = 'mb-6 p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-sm flex items-center justify-center gap-2';
+        uploadBox.innerHTML = '<i class="fa-solid fa-circle-info"></i><span>目前為離線模式，成績已於本機結算。</span>';
+        return;
+      }
+
+      uploadBox.className = 'mb-6 p-3.5 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-200 text-sm flex items-center justify-center gap-2';
+      uploadBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>正在將特訓紀錄上傳至雲端資料庫...</span>';
+
+      try {
+        await addDoc(getRecordsCollectionRef(), {
+          name: state.studentName,
+          totalSeconds: state.totalSeconds,
+          attempts: state.attempts,
+          timestamp: serverTimestamp(),
+          submittedAtText: lastSubmittedAtText
+        });
+        uploadBox.className = 'mb-6 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 text-sm flex items-center justify-center gap-2';
+        uploadBox.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i><span>特訓紀錄已成功上傳至教師雲端儀表板！</span>';
+      } catch (err) {
+        console.error('上傳失敗:', err);
+        const errCode = err?.code || 'unknown-error';
+        let hintText = '請通知老師檢查網路連線或 Firebase 專案設定。';
+        if (errCode === 'permission-denied') {
+          hintText = '請確認 Firestore 規則已發布允許讀寫。';
+        } else if (errCode === 'not-found' || errCode === 'failed-precondition') {
+          hintText = '請確認已在 Firebase 後台建立 Cloud Firestore 資料庫。';
+        } else if (errCode === 'unavailable') {
+          hintText = '無法連線至雲端伺服器，請確認網路狀態後重試。';
+        }
+
+        uploadBox.className = 'mb-6 p-4 rounded-xl bg-rose-500/15 border border-rose-500/50 text-rose-200 text-sm flex flex-col items-center gap-2.5';
+        uploadBox.innerHTML = `
+          <div class="flex items-center gap-2 font-bold text-rose-300">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>雲端上傳失敗（錯誤代碼：${escapeHtml(errCode)}）</span>
           </div>
+          <p class="text-xs text-rose-200/90">${hintText}</p>
+          <button id="retryUploadBtn" type="button"
+            class="mt-1 px-4 py-1.5 rounded-lg bg-rose-500/30 hover:bg-rose-500/45 border border-rose-400/60 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-rotate"></i>
+            <span>重試上傳</span>
+          </button>
         `;
-        const playBtn = document.getElementById('l1PlayBtn');
-        const slider = document.getElementById('l1Slider');
-        playBtn.addEventListener('click', () => {
-          simState.l1Playing = !simState.l1Playing;
-          playBtn.innerHTML = `<i class="fa-solid ${simState.l1Playing ? 'fa-pause' : 'fa-play'}"></i><span>${simState.l1Playing ? '暫停自轉' : '播放自轉'}</span>`;
-        });
-        slider.addEventListener('input', (e) => {
-          simState.l1Playing = false;
-          playBtn.innerHTML = `<i class="fa-solid fa-play"></i><span>播放自轉</span>`;
-          simState.l1UtcHour = parseFloat(e.target.value);
-          document.getElementById('l1UtcLabel').textContent = formatHour(simState.l1UtcHour);
-        });
-      } else if (stageIdx === 1) {
-        // 第 2 關控制項
-        container.innerHTML = `
-          <div class="space-y-3">
-            <div>
-              <div class="flex justify-between text-xs text-slate-300 mb-1.5">
-                <span>拖曳經度探測拉桿（西經 180° ～ 東經 180°）</span>
-                <strong id="l2LonLabel" class="text-cyan-300 font-mono">120°E</strong>
-              </div>
-              <input id="l2Slider" type="range" min="-180" max="180" step="1" value="${simState.l2Lon}" class="w-full" />
-            </div>
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <span class="text-xs text-slate-400 mr-1">快速定位：</span>
-              <button data-lon="0" class="l2-quick px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-500/25 border border-slate-600 hover:border-cyan-400 text-xs text-slate-200 cursor-pointer">倫敦 0°</button>
-              <button data-lon="105" class="l2-quick px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-500/25 border border-slate-600 hover:border-cyan-400 text-xs text-slate-200 cursor-pointer">河內 105°E</button>
-              <button data-lon="120" class="l2-quick px-3 py-1.5 rounded-lg bg-cyan-500/25 border border-cyan-400 text-xs text-cyan-200 font-bold cursor-pointer">臺北 120°E</button>
-              <button data-lon="135" class="l2-quick px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-500/25 border border-slate-600 hover:border-cyan-400 text-xs text-slate-200 cursor-pointer">東京 135°E</button>
-              <button data-lon="-120" class="l2-quick px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-500/25 border border-slate-600 hover:border-cyan-400 text-xs text-slate-200 cursor-pointer">舊金山 120°W</button>
-            </div>
-          </div>
-        `;
-        const slider = document.getElementById('l2Slider');
-        const label = document.getElementById('l2LonLabel');
-        const updateLon = (val) => {
-          simState.l2Lon = val;
-          slider.value = val;
-          label.textContent = val === 0 ? '0° 本初經線' : (val > 0 ? `${val}°E` : `${Math.abs(val)}°W`);
-        };
-        slider.addEventListener('input', (e) => updateLon(parseInt(e.target.value, 10)));
-        container.querySelectorAll('.l2-quick').forEach(btn => {
-          btn.addEventListener('click', () => updateLon(parseInt(btn.dataset.lon, 10)));
-        });
-      } else if (stageIdx === 2) {
-        // 第 3 關控制項
-        const optsHtml = L3_PAIRS.map((p, i) => `<option value="${i}" ${i === simState.l3PairIndex ? 'selected' : ''}>${p.label}</option>`).join('');
-        container.innerHTML = `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-            <div>
-              <label class="block text-xs text-slate-300 mb-1.5">選擇連線城市組合</label>
-              <select id="l3Select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 focus:border-cyan-400 text-sm text-white outline-none cursor-pointer">
-                ${optsHtml}
-              </select>
-            </div>
-            <div>
-              <div class="flex justify-between text-xs text-slate-300 mb-1.5">
-                <span>調整基準城市時間</span>
-                <strong id="l3HourLabel" class="text-amber-300 font-mono">${String(simState.l3BaseHour).padStart(2, '0')}:00</strong>
-              </div>
-              <input id="l3Slider" type="range" min="0" max="23" step="1" value="${simState.l3BaseHour}" class="w-full" />
-            </div>
-          </div>
-        `;
-        document.getElementById('l3Select').addEventListener('change', (e) => {
-          simState.l3PairIndex = parseInt(e.target.value, 10);
-        });
-        document.getElementById('l3Slider').addEventListener('input', (e) => {
-          simState.l3BaseHour = parseInt(e.target.value, 10);
-          document.getElementById('l3HourLabel').textContent = `${String(simState.l3BaseHour).padStart(2, '0')}:00`;
-        });
-      } else if (stageIdx === 3) {
-        // 第 4 關控制項
-        container.innerHTML = `
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button id="l4FlyEastBtn" class="neon-btn w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
-              <i class="fa-solid fa-plane-departure"></i>
-              <span>向東飛越換日線（雪梨 → 西半球）</span>
-            </button>
-            <button id="l4FlyWestBtn" class="neon-btn w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
-              <i class="fa-solid fa-plane-arrival"></i>
-              <span>向西飛越換日線（西半球 → 雪梨）</span>
-            </button>
-          </div>
-        `;
-        document.getElementById('l4FlyEastBtn').addEventListener('click', () => triggerL4Flight('east'));
-        document.getElementById('l4FlyWestBtn').addEventListener('click', () => triggerL4Flight('west'));
+        document.getElementById('retryUploadBtn').addEventListener('click', uploadStudentRecord);
       }
     }
 
-    function triggerL4Flight(dir) {
-      simState.l4Direction = dir;
-      simState.l4PlaneProgress = 0;
-      simState.l4Flying = true;
-      simState.l4Crossed = false;
-      simState.l4Particles = [];
-      simState.l4DateLabel = dir === 'east' ? '1 月 1 日 01:00（雪梨出發）' : '1 月 1 日 01:00（西半球出發）';
-    }
-
-    /* =========================================================================
-       7. HTML5 Canvas 響應式高 DPI 與四關動畫繪製引擎
-       ========================================================================= */
-    const canvas = document.getElementById('simCanvas');
-    const ctx = canvas.getContext('2d');
-    let cw = 800, ch = 390;
-
-    function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      const dpr = window.devicePixelRatio || 1;
-      cw = rect.width;
-      ch = rect.height;
-      canvas.width = Math.floor(cw * dpr);
-      canvas.height = Math.floor(ch * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resizeCanvas);
-
-    function startCanvasLoop() {
-      if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
-      let lastTs = performance.now();
-
-      function loop(now) {
-        const dt = Math.min((now - lastTs) / 1000, 0.05);
-        lastTs = now;
-
-        ctx.clearRect(0, 0, cw, ch);
-
-        if (state.currentStage === 0) drawLevel1(dt, now);
-        else if (state.currentStage === 1) drawLevel2(dt, now);
-        else if (state.currentStage === 2) drawLevel3(dt, now);
-        else if (state.currentStage === 3) drawLevel4(dt, now);
-
-        state.animFrameId = requestAnimationFrame(loop);
-      }
-      state.animFrameId = requestAnimationFrame(loop);
-    }
-
-    /* ---------- 第 1 關 Canvas：北極上空俯視地球自轉 ---------- */
-    function drawLevel1(dt, now) {
-      if (simState.l1Playing) {
-        simState.l1UtcHour = (simState.l1UtcHour + dt * 1.4) % 24;
-        const slider = document.getElementById('l1Slider');
-        const label = document.getElementById('l1UtcLabel');
-        if (slider) slider.value = simState.l1UtcHour.toFixed(1);
-        if (label) label.textContent = formatHour(simState.l1UtcHour);
-      }
-
-      // 星空底色
-      ctx.fillStyle = '#030816';
-      ctx.fillRect(0, 0, cw, ch);
-
-      const cx = cw * 0.42;
-      const cy = ch * 0.52;
-      const r = Math.min(cw * 0.25, ch * 0.36);
-
-      // 右側太陽與平行太陽光線
-      const sunX = cw * 0.92;
-      const sunGrad = ctx.createRadialGradient(sunX, cy, 10, sunX, cy, 110);
-      sunGrad.addColorStop(0, '#fef08a');
-      sunGrad.addColorStop(0.35, '#f59e0b');
-      sunGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-      ctx.fillStyle = sunGrad;
-      ctx.beginPath();
-      ctx.arc(sunX, cy, 110, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#fde047';
-      ctx.beginPath();
-      ctx.arc(sunX, cy, 26, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fef08a';
-      ctx.font = 'bold 12px "Noto Sans TC"';
-      ctx.textAlign = 'center';
-      ctx.fillText('太陽', sunX, cy + 44);
-
-      // 平行光線箭頭
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.35)';
-      ctx.lineWidth = 2;
-      for (let i = -2; i <= 2; i++) {
-        const ly = cy + i * (r * 0.42);
-        ctx.beginPath();
-        ctx.moveTo(sunX - 42, ly);
-        ctx.lineTo(cx + r + 22, ly);
-        ctx.stroke();
-        // 箭頭
-        ctx.beginPath();
-        ctx.moveTo(cx + r + 22, ly);
-        ctx.lineTo(cx + r + 30, ly - 4);
-        ctx.lineTo(cx + r + 30, ly + 4);
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(253, 224, 71, 0.5)';
-        ctx.fill();
-      }
-
-      // 地球本體（右半晝半球，左半夜半球）
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.clip();
-
-      // 晝半球（右）
-      ctx.fillStyle = '#0ea5e9';
-      ctx.fillRect(cx, cy - r, r, r * 2);
-      // 夜半球（左）
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(cx - r, cy - r, r, r * 2);
-
-      // 經線網格（每 30 度）
-      const baseAngle = ((simState.l1UtcHour - 12) / 24) * Math.PI * 2; // UTC 12:00 時 0° 面向右側太陽 (angle=0)
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
-      ctx.lineWidth = 1;
-      for (let deg = 0; deg < 360; deg += 30) {
-        const a = -baseAngle - (deg * Math.PI) / 180;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      // 地球外框與晨昏線
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - r);
-      ctx.lineTo(cx, cy + r);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // 標示晝夜
-      ctx.font = 'bold 12px "Noto Sans TC"';
-      ctx.fillStyle = '#94a3b8';
-      ctx.textAlign = 'center';
-      ctx.fillText('夜半球', cx - r * 0.45, cy - r - 12);
-      ctx.fillStyle = '#fde047';
-      ctx.fillText('晝半球（日照）', cx + r * 0.45, cy - r - 12);
-
-      // 北極點與逆時針自轉箭頭
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = 'bold 11px "Noto Sans TC"';
-      ctx.fillText('北極 N', cx, cy + 16);
-
-      ctx.strokeStyle = '#22d3ee';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r + 14, -Math.PI * 0.78, -Math.PI * 0.52);
-      ctx.stroke();
-      ctx.fillStyle = '#22d3ee';
-      ctx.font = '11px "Noto Sans TC"';
-      ctx.fillText('↺ 逆時針自轉（由西向東）', cx, cy + r + 26);
-
-      // 繪製四個城市
-      const cities = [
-        { name: '倫敦 0°', lon: 0, color: '#f8fafc' },
-        { name: '臺北 120°E', lon: 120, color: '#22d3ee' },
-        { name: '東京 135°E', lon: 135, color: '#f472b6' },
-        { name: '舊金山 120°W', lon: -120, color: '#fbbf24' }
-      ];
-
-      cities.forEach((c) => {
-        // 北極俯視：東經在逆時針方向（Canvas y 軸向下，所以逆時針為角度減少）
-        const a = -baseAngle - (c.lon * Math.PI) / 180;
-        const px = cx + Math.cos(a) * (r * 0.85);
-        const py = cy + Math.sin(a) * (r * 0.85);
-        const localH = simState.l1UtcHour + c.lon / 15;
-
-        ctx.fillStyle = c.color;
-        ctx.beginPath();
-        ctx.arc(px, py, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#020617';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        // 標籤外推避免重疊
-        const lx = cx + Math.cos(a) * (r + 36);
-        const ly = cy + Math.sin(a) * (r + 22);
-        ctx.fillStyle = c.color;
-        ctx.font = 'bold 11px "Noto Sans TC"';
-        ctx.textAlign = Math.cos(a) >= 0 ? 'left' : 'right';
-        ctx.fillText(`${c.name} (${formatHour(localH)})`, lx, ly);
-      });
-    }
-
-    /* ---------- 第 2 關 Canvas：全球 24 時區掃描儀 ---------- */
-    function drawLevel2(dt, now) {
-      ctx.fillStyle = '#040b18';
-      ctx.fillRect(0, 0, cw, ch);
-
-      const padX = 28;
-      const topY = 58;
-      const mapW = cw - padX * 2;
-      const mapH = ch - 125;
-
-      // 繪製 24 條時區色帶（-12 到 +12）
-      const tzCount = 24;
-      const colW = mapW / tzCount;
-
-      // 計算目前掃描經度所屬時區
-      let activeTz = Math.round(simState.l2Lon / 15);
-      if (activeTz === -12) activeTz = -12;
-      if (activeTz === 12) activeTz = 12;
-
-      for (let i = 0; i < tzCount; i++) {
-        const tz = i - 12; // -12 ~ +11
-        const x = padX + i * colW;
-        const isEven = i % 2 === 0;
-        ctx.fillStyle = isEven ? 'rgba(30, 58, 138, 0.25)' : 'rgba(15, 23, 42, 0.55)';
-        ctx.fillRect(x, topY, colW, mapH);
-
-        // 標記臺灣東 8 區淡底
-        if (tz === 8) {
-          ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
-          ctx.fillRect(x, topY, colW, mapH);
-        }
-
-        // 底部時區數字
-        if (i % 2 === 0 || cw > 560) {
-          ctx.fillStyle = tz === 0 ? '#fde047' : (tz === 8 ? '#fbbf24' : '#94a3b8');
-          ctx.font = 'bold 10px Inter';
-          ctx.textAlign = 'center';
-          ctx.fillText(tz > 0 ? `+${tz}` : `${tz}`, x + colW / 2, topY + mapH + 16);
-        }
-      }
-
-      // 簡化世界大陸輪廓剪影
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-      ctx.lineWidth = 1;
-      const continents = [
-        // 北美
-        [[-165, 65], [-100, 70], [-60, 45], [-85, 20], [-125, 35]],
-        // 南美
-        [[-80, 10], [-35, -5], [-65, -55], [-75, -20]],
-        // 歐亞
-        [[-10, 38], [15, 68], [140, 68], [135, 35], [105, 10], [65, 25], [30, 35]],
-        // 非洲
-        [[-18, 15], [35, 30], [50, 10], [20, -35], [10, 5]],
-        // 澳洲
-        [[115, -20], [152, -25], [145, -38], [115, -34]]
-      ];
-      continents.forEach(poly => {
-        ctx.beginPath();
-        poly.forEach(([lon, lat], idx) => {
-          const px = padX + ((lon + 180) / 360) * mapW;
-          const py = topY + ((90 - lat) / 180) * mapH;
-          if (idx === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        });
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      });
-
-      // 本初經線 0°
-      const zeroX = padX + mapW / 2;
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      ctx.moveTo(zeroX, topY);
-      ctx.lineTo(zeroX, topY + mapH);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = '#fde047';
-      ctx.font = 'bold 11px "Noto Sans TC"';
-      ctx.textAlign = 'center';
-      ctx.fillText('0° 本初經線', zeroX, topY - 8);
-
-      // 高亮目前所選時區範圍（中央經線 ±7.5°）
-      const centralLon = activeTz * 15;
-      const leftLon = Math.max(-180, centralLon - 7.5);
-      const rightLon = Math.min(180, centralLon + 7.5);
-      const hlX1 = padX + ((leftLon + 180) / 360) * mapW;
-      const hlX2 = padX + ((rightLon + 180) / 360) * mapW;
-
-      ctx.fillStyle = 'rgba(34, 211, 238, 0.28)';
-      ctx.fillRect(hlX1, topY, hlX2 - hlX1, mapH);
-      ctx.strokeStyle = '#22d3ee';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(hlX1, topY, hlX2 - hlX1, mapH);
-
-      // 掃描雷射線（使用者目前經度）
-      const scanX = padX + ((simState.l2Lon + 180) / 360) * mapW;
-      ctx.strokeStyle = '#f43f5e';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(scanX, topY - 4);
-      ctx.lineTo(scanX, topY + mapH + 4);
-      ctx.stroke();
-
-      // 頂部動態資訊看板
-      const tzStr = activeTz === 0 ? 'GMT 0（中時區）' : (activeTz > 0 ? `GMT+${activeTz}（東 ${activeTz} 區）` : `GMT${activeTz}（西 ${Math.abs(activeTz)} 區）`);
-      const fmtDeg = (d) => d === 0 ? '0°' : (d > 0 ? `${d}°E` : `${Math.abs(d)}°W`);
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = 'bold 13px "Noto Sans TC"';
-      ctx.textAlign = 'left';
-      ctx.fillText(`目前掃描：${fmtDeg(simState.l2Lon)}  ▶  所屬時區：${tzStr}`, padX, 26);
-
-      ctx.fillStyle = '#22d3ee';
-      ctx.font = '12px "Noto Sans TC"';
-      ctx.textAlign = 'right';
-      ctx.fillText(`時區範圍：${fmtDeg(leftLon)} ～ ${fmtDeg(rightLon)}`, cw - padX, 26);
-
-      // 底部說明
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '11px "Noto Sans TC"';
-      ctx.textAlign = 'center';
-      ctx.fillText('每 15° 經度為一時區（中央經線左右各跨 7.5°），全球共 24 個時區', cw / 2, ch - 14);
-    }
-
-    /* ---------- 第 3 關 Canvas：雙城市時空連線儀 ---------- */
-    function drawLevel3(dt, now) {
-      ctx.fillStyle = '#040a17';
-      ctx.fillRect(0, 0, cw, ch);
-
-      const pair = L3_PAIRS[simState.l3PairIndex];
-      const diff = pair.target.tz - pair.base.tz; // 正為向東加，負為向西減
-      const rawTargetHour = simState.l3BaseHour + diff;
-      let dayText = '同一天';
-      let targetHour = rawTargetHour;
-      if (rawTargetHour >= 24) {
-        targetHour = rawTargetHour - 24;
-        dayText = '隔天 (+1日)';
-      } else if (rawTargetHour < 0) {
-        targetHour = rawTargetHour + 24;
-        dayText = '前一天 (-1日)';
-      }
-
-      const leftX = cw * 0.25;
-      const rightX = cw * 0.75;
-      const clockY = ch * 0.42;
-      const clockR = Math.min(cw * 0.13, 56);
-
-      // 繪製兩個類比時鐘
-      drawAnalogClock(leftX, clockY, clockR, simState.l3BaseHour, `${pair.base.name} (GMT${pair.base.tz >= 0 ? '+' : ''}${pair.base.tz})`, '基準城市', '#22d3ee');
-      drawAnalogClock(rightX, clockY, clockR, targetHour, `${pair.target.name} (GMT${pair.target.tz >= 0 ? '+' : ''}${pair.target.tz})`, dayText, '#fbbf24');
-
-      // 動態發光弧線箭頭
-      const midX = cw * 0.5;
-      const ctrlY = clockY - 75;
-      ctx.strokeStyle = diff >= 0 ? '#22d3ee' : '#f43f5e';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([8, 6]);
-      ctx.lineDashOffset = -(now / 35);
-      ctx.beginPath();
-      ctx.moveTo(leftX + clockR + 14, clockY - 12);
-      ctx.quadraticCurveTo(midX, ctrlY, rightX - clockR - 14, clockY - 12);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // 弧線中央標籤
-      const labelText = diff >= 0 ? `向東 +${diff} 小時 ➔` : `⬅ 向西 ${diff} 小時`;
-      ctx.fillStyle = diff >= 0 ? '#22d3ee' : '#fb7185';
-      ctx.font = 'bold 14px "Noto Sans TC"';
-      ctx.textAlign = 'center';
-      ctx.fillText(labelText, midX, ctrlY + 22);
-
-      // 底部 -12 ~ +12 動態時間軸
-      const axisY = ch - 52;
-      const padX = 36;
-      const axisW = cw - padX * 2;
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(padX, axisY);
-      ctx.lineTo(padX + axisW, axisY);
-      ctx.stroke();
-
-      for (let tz = -12; tz <= 12; tz += 3) {
-        const x = padX + ((tz + 12) / 24) * axisW;
-        ctx.strokeStyle = '#64748b';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(x, axisY - 6);
-        ctx.lineTo(x, axisY + 6);
-        ctx.stroke();
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '10px Inter';
-        ctx.textAlign = 'center';
-        ctx.fillText(tz > 0 ? `+${tz}` : `${tz}`, x, axisY + 20);
-      }
-
-      // 在時間軸標記兩個城市
-      const bx = padX + ((pair.base.tz + 12) / 24) * axisW;
-      const tx = padX + ((pair.target.tz + 12) / 24) * axisW;
-      ctx.fillStyle = '#22d3ee';
-      ctx.beginPath();
-      ctx.arc(bx, axisY, 7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fbbf24';
-      ctx.beginPath();
-      ctx.arc(tx, axisY, 7, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    function drawAnalogClock(x, y, r, hour, title, subText, accent) {
-      const isDay = hour >= 6 && hour < 18;
-      ctx.fillStyle = isDay ? '#1e3a5f' : '#0f172a';
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      // 時鐘刻度
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-        ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-        ctx.lineWidth = i % 3 === 0 ? 2 : 1;
-        ctx.beginPath();
-        ctx.moveTo(x + Math.cos(a) * (r - 8), y + Math.sin(a) * (r - 8));
-        ctx.lineTo(x + Math.cos(a) * (r - 2), y + Math.sin(a) * (r - 2));
-        ctx.stroke();
-      }
-
-      // 時針與分針（整點）
-      const ha = ((hour % 12) / 12) * Math.PI * 2 - Math.PI / 2;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 3.5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + Math.cos(ha) * (r * 0.52), y + Math.sin(ha) * (r * 0.52));
-      ctx.stroke();
-
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x, y - r * 0.72);
-      ctx.stroke();
-
-      // 日夜圖示
-      ctx.font = '16px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(isDay ? '☀️' : '🌙', x, y + r * 0.42);
-
-      // 文字標題與數位時間
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 13px "Noto Sans TC"';
-      ctx.fillText(title, x, y - r - 14);
-      ctx.fillStyle = accent;
-      ctx.font = 'bold 18px Inter';
-      ctx.fillText(`${String(hour).padStart(2, '0')}:00`, x, y + r + 24);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '12px "Noto Sans TC"';
-      ctx.fillText(subText, x, y + r + 42);
-    }
-
-    /* ---------- 第 4 關 Canvas：國際換日線與跨年航線 ---------- */
-    function drawLevel4(dt, now) {
-      // 太平洋海洋底色
-      const bgGrad = ctx.createLinearGradient(0, 0, cw, 0);
-      bgGrad.addColorStop(0, '#082f49');
-      bgGrad.addColorStop(0.5, '#0c4a6e');
-      bgGrad.addColorStop(1, '#1e1b4b');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, cw, ch);
-
-      const midX = cw * 0.5;
-
-      // 左右半球標示
-      ctx.fillStyle = 'rgba(34, 211, 238, 0.85)';
-      ctx.font = 'bold 13px "Noto Sans TC"';
-      ctx.textAlign = 'left';
-      ctx.fillText('東半球（日期較早：1 月 1 日）', 20, 30);
-
-      ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
-      ctx.textAlign = 'right';
-      ctx.fillText('西半球（日期較晚：12 月 31 日）', cw - 20, 30);
-
-      // 繪製彎曲的 180° 國際換日線
-      ctx.save();
-      ctx.strokeStyle = '#f43f5e';
-      ctx.lineWidth = 3.5;
-      ctx.shadowColor = '#f43f5e';
-      ctx.shadowBlur = 12;
-      ctx.setLineDash([10, 6]);
-      ctx.beginPath();
-      ctx.moveTo(midX, 45);
-      ctx.lineTo(midX - 18, ch * 0.28);
-      ctx.lineTo(midX + 24, ch * 0.48);
-      ctx.lineTo(midX + 8, ch * 0.68);
-      ctx.lineTo(midX - 12, ch * 0.84);
-      ctx.lineTo(midX, ch - 18);
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.fillStyle = '#fda4af';
-      ctx.font = 'bold 12px "Noto Sans TC"';
-      ctx.textAlign = 'center';
-      ctx.fillText('180° 國際換日線', midX, ch - 6);
-
-      // 標記城市點
-      const sydney = { x: cw * 0.18, y: ch * 0.72, name: '雪梨 151°E' };
-      const taipei = { x: cw * 0.12, y: ch * 0.36, name: '臺北 120°E' };
-      const cook = { x: cw * 0.82, y: ch * 0.68, name: '庫克群島 160°W' };
-      const hawaii = { x: cw * 0.84, y: ch * 0.34, name: '夏威夷 155°W' };
-
-      [sydney, taipei, cook, hawaii].forEach((pt, idx) => {
-        ctx.fillStyle = idx < 2 ? '#22d3ee' : '#fbbf24';
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = 'bold 12px "Noto Sans TC"';
-        ctx.textAlign = 'center';
-        ctx.fillText(pt.name, pt.x, pt.y + 20);
-      });
-
-      // 上方航班日期看板
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-      ctx.strokeStyle = simState.l4Crossed ? '#22d3ee' : '#fbbf24';
-      ctx.lineWidth = 2;
-      const boxW = Math.min(cw - 40, 320);
-      ctx.beginPath();
-      ctx.roundRect(midX - boxW / 2, 46, boxW, 38, 12);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 14px "Noto Sans TC"';
-      ctx.textAlign = 'center';
-      ctx.fillText(`📅 航班日期：${simState.l4DateLabel}`, midX, 70);
-
-      // 飛機動畫與粒子特效
-      if (simState.l4Flying && simState.l4Direction) {
-        simState.l4PlaneProgress += dt * 0.42;
-        if (simState.l4PlaneProgress >= 1) {
-          simState.l4PlaneProgress = 1;
-          simState.l4Flying = false;
-        }
-
-        const t = simState.l4PlaneProgress;
-        const p0 = simState.l4Direction === 'east' ? sydney : cook;
-        const p2 = simState.l4Direction === 'east' ? cook : sydney;
-        const p1 = { x: midX, y: ch * 0.28 };
-
-        // 繪製航線虛線
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.moveTo(p0.x, p0.y);
-        ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // 二次貝茲曲線位置
-        const bx = (1 - t) * (1 - t) * p0.x + 2 * (1 - t) * t * p1.x + t * t * p2.x;
-        const by = (1 - t) * (1 - t) * p0.y + 2 * (1 - t) * t * p1.y + t * t * p2.y;
-
-        // 跨越 180° 換日線瞬間觸發日期跳轉與粒子爆發
-        if (!simState.l4Crossed && t >= 0.5) {
-          simState.l4Crossed = true;
-          simState.l4DateLabel = simState.l4Direction === 'east'
-            ? '12 月 31 日 01:00（向東減 1 天！）'
-            : '1 月 2 日 01:00（向西加 1 天！）';
-          for (let i = 0; i < 28; i++) {
-            const ang = (Math.PI * 2 * i) / 28;
-            const spd = 60 + Math.random() * 90;
-            simState.l4Particles.push({
-              x: bx, y: by,
-              vx: Math.cos(ang) * spd,
-              vy: Math.sin(ang) * spd,
-              life: 1.0,
-              color: simState.l4Direction === 'east' ? '#22d3ee' : '#fbbf24'
-            });
-          }
-        }
-
-        // 繪製飛機符號
-        ctx.save();
-        ctx.translate(bx, by);
-        ctx.font = '24px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(simState.l4Direction === 'east' ? '✈️' : '🛩️', 0, 0);
-        ctx.restore();
-      }
-
-      // 更新並繪製粒子
-      for (let i = simState.l4Particles.length - 1; i >= 0; i--) {
-        const pt = simState.l4Particles[i];
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
-        pt.life -= dt * 1.1;
-        if (pt.life <= 0) {
-          simState.l4Particles.splice(i, 1);
-          continue;
-        }
-        ctx.globalAlpha = pt.life;
-        ctx.fillStyle = pt.color;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-    }
-
-    /* =========================================================================
-       8. 結算畫面與自動上傳 Firebase
-       ========================================================================= */
     async function finishGame() {
       if (state.timerInterval) clearInterval(state.timerInterval);
       if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
 
       state.totalSeconds = Math.max(1, Math.floor((Date.now() - state.startTime) / 1000));
+      lastSubmittedAtText = new Date().toLocaleString('zh-TW', { hour12: false });
 
       document.getElementById('resStudentName').textContent = state.studentName;
       document.getElementById('resTotalSeconds').textContent = state.totalSeconds;
@@ -1487,31 +825,7 @@
       }).join('');
 
       showView('result');
-
-      const uploadBox = document.getElementById('uploadStatusBox');
-      const nowStr = new Date().toLocaleString('zh-TW', { hour12: false });
-
-      if (!firebaseReady) {
-        uploadBox.className = 'mb-6 p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-sm flex items-center justify-center gap-2';
-        uploadBox.innerHTML = '<i class="fa-solid fa-circle-info"></i><span>目前為離線模式，成績已於本機結算。</span>';
-        return;
-      }
-
-      try {
-        await addDoc(getRecordsCollectionRef(), {
-          name: state.studentName,
-          totalSeconds: state.totalSeconds,
-          attempts: state.attempts,
-          timestamp: serverTimestamp(),
-          submittedAtText: nowStr
-        });
-        uploadBox.className = 'mb-6 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 text-sm flex items-center justify-center gap-2';
-        uploadBox.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i><span>特訓紀錄已成功上傳至教師雲端儀表板！</span>';
-      } catch (err) {
-        console.error('上傳失敗:', err);
-        uploadBox.className = 'mb-6 p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/50 text-rose-200 text-sm flex items-center justify-center gap-2';
-        uploadBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i><span>雲端上傳失敗，請通知老師檢查網路連線。</span>';
-      }
+      await uploadStudentRecord();
     }
 
     document.getElementById('restartBtn').addEventListener('click', () => {
@@ -1522,29 +836,37 @@
        9. 教師雲端儀表板（隱藏式後台）
        ========================================================================= */
     const teacherModal = document.getElementById('teacherModal');
-    const teacherPwdInput = document.getElementById('teacherPwdInput');
+    const teacherCodeInput = document.getElementById('teacher-code-input');
     const teacherPwdError = document.getElementById('teacherPwdError');
+    const teacherAuthBtn = document.getElementById('teacherAuthBtn');
 
     document.getElementById('openTeacherModalBtn').addEventListener('click', () => {
-      teacherPwdInput.value = '';
+      teacherCodeInput.value = '';
       teacherPwdError.classList.add('hidden');
       teacherModal.classList.remove('hidden');
-      teacherPwdInput.focus();
+      teacherCodeInput.focus();
     });
 
     document.getElementById('closeTeacherModalBtn').addEventListener('click', () => {
       teacherModal.classList.add('hidden');
     });
 
-    document.getElementById('teacherAuthForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (teacherPwdInput.value.trim() !== 'zywang') {
+    function handleTeacherAuth() {
+      if (teacherCodeInput.value.trim() !== 'zywang') {
         teacherPwdError.classList.remove('hidden');
         return;
       }
       teacherModal.classList.add('hidden');
       showView('teacher');
       subscribeTeacherRecords();
+    }
+
+    teacherAuthBtn.addEventListener('click', handleTeacherAuth);
+    teacherCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleTeacherAuth();
+      }
     });
 
     document.getElementById('backToLoginBtn').addEventListener('click', () => {
